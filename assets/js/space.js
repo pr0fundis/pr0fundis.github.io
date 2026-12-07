@@ -357,6 +357,10 @@
     anchors = SECS.map(function (el, i) {
       if (i === 0) return 0;
       if (i === SECS.length - 1) return maxScroll;
+      if (el.id === 'galleryBand' && document.body.classList.contains('has-descent')) {
+        var pin = el.closest('.hero-pin');
+        return pin.offsetTop + pin.offsetHeight - el.parentNode.offsetHeight;
+      }
       var r = el.getBoundingClientRect();
       var top = r.top + window.pageYOffset;
       return clamp(top + r.height * 0.5 - window.innerHeight * 0.5, 0, maxScroll);

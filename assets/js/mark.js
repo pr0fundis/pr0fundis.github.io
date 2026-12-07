@@ -204,8 +204,9 @@
        mark is turning underneath it at a different rate. All it is allowed is a
        breath in and out, plus about two degrees of jitter, which is small enough
        to stay locked while still not looking like a printed dot. */
-    var satA = 0.032 * Math.sin(t * 0.86);
-    var satR = R_DOT + 0.030 + Math.sin(t * 0.73) * 0.011;
+    var pull = canvas.captureProgress || 0;
+    var satA = 1.65 * pull + 0.032 * Math.sin(t * 0.86);
+    var satR = (R_DOT + 0.030 + Math.sin(t * 0.73) * 0.011) * (1 - pull);
     var satX = Math.cos(satA) * satR;
     var satY = Math.sin(satA) * satR;
 
@@ -247,7 +248,7 @@
         var near = d === satHead;
         d.sr = (near ? 2.9 : 0.85) * RS * (0.8 + 0.5 * dep);
         d.sv = (near ? 1 : 0.66) + 0.2 * dep;
-        d.sa = e;
+        d.sa = e * (1 - pull);
 
       } else {
         /* a squall travelling outward along each ray: this is the same trick
@@ -281,8 +282,8 @@
 
     /* the satellite gets one soft bloom on top of its dots — a single radial
        gradient is far cheaper than shadowBlur on every particle */
-    if (satHead) {
-      var de = REDUCED ? 1 : easeOut(clamp01(intro * 1.5));
+    if (satHead && pull < 1) {
+      var de = (1 - pull) * (REDUCED ? 1 : easeOut(clamp01(intro * 1.5)));
       var gr = ctx.createRadialGradient(satHead.sx, satHead.sy, 0, satHead.sx, satHead.sy, 15 * RS);
       gr.addColorStop(0, 'rgba(201,168,255,' + (0.34 * de).toFixed(3) + ')');
       gr.addColorStop(0.42, 'rgba(154,107,255,' + (0.11 * de).toFixed(3) + ')');

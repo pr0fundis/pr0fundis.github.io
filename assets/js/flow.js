@@ -8,7 +8,6 @@
    damped value.
 
      1. damp()      one first-order lag on scrollY, shared by every subscriber
-     2. hero exit   the first screen stands down in windows, not all at once
      3. word reveal section headings arrive one unit at a time
 
    The threshold for "settled" is a third of a device pixel: below that the
@@ -19,13 +18,6 @@
 
   var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
-
-  function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
-  function smooth(e0, e1, x) {
-    var t = clamp01((x - e0) / (e1 - e0 || 1));
-    return t * t * (3 - 2 * t);
-  }
-  function vh() { return window.innerHeight; }
 
   /* ---- 1. one damped scroll value -------------------------------------- */
   var FLOW = {
@@ -86,83 +78,6 @@
   }
 
   window.__flow = FLOW;
-
-  /* ---- 2. the first screen stands down --------------------------------- */
-  /* Everything along the foot of the hero has already done its job by the time
-     the walk starts. Letting the block leave together reads as "the page is
-     moving"; giving each piece its own window reads as "the hero is standing
-     down", which is the quieter and better one.
-
-     Nothing is written until the scroll actually leaves zero, and everything
-     is handed back the moment it returns: these elements carry the entrance
-     reveal, and an inline opacity at rest would pre-empt it. */
-  function wireHeroExit() {
-    var hero = document.getElementById('hero');
-    if (!hero) return;
-    /* The stand-down only works because the hero is pinned while it happens.
-       On a phone the hero is taller than the viewport, there is nothing to
-       pin, and the same fade would just empty the screen the reader is still
-       looking at — so the whole sequence is desktop-only. */
-    if (window.matchMedia('(max-width: 900px)').matches) return;
-
-    function q(sel) { return hero.querySelector(sel); }
-
-    /* at = where in the exit it starts, span = how long it takes to go,
-       y = how far it has drifted by the time it is gone */
-    var seq = [
-      /* the first tenth is a hold: the screen has to feel settled before it
-         starts taking itself apart, or the title leaves on the first nudge */
-      { el: q('.eyebrow'), at: .05, span: .15, y: 14 },
-      { el: q('.scroll'), at: .05, span: .12, y: 10 },
-      { el: q('.guides'), at: .05, span: .20, y: 0 },
-      { el: q('.headline'), at: .15, span: .30, y: 34 },
-      { el: q('.lede'), at: .32, span: .24, y: 26 },
-      { el: q('.cta'), at: .44, span: .28, y: 20, cut: true },
-      { el: q('.ghost-word'), at: .05, span: .50, y: 44 },
-      /* the mark is the largest, quietest thing in the frame: a plain fade just
-         dims it in place, so it contracts instead, and it keeps a floor — the
-         room should not go empty while the pin still holds it on screen */
-      { el: q('.mark-wrap'), at: .22, span: .78, y: 22, scale: .92, floor: .40 }
-    ].filter(function (o) { return o.el; });
-
-    var on = false;
-
-    function clear() {
-      for (var i = 0; i < seq.length; i++) {
-        var s = seq[i].el.style;
-        s.opacity = ''; s.transform = ''; s.pointerEvents = '';
-      }
-      on = false;
-    }
-
-    FLOW.on(function (y) {
-      /* the pin is worth 0.65 of a viewport of scroll; the stand-down has to be
-         over by the time it releases, or the next section rises into a hole */
-      var t = clamp01(y / Math.max(1, vh() * 0.65));
-
-      if (t <= 0) { if (on) clear(); return; }
-      on = true;
-
-      for (var i = 0; i < seq.length; i++) {
-        var o = seq[i];
-        var a = 1 - smooth(o.at, o.at + o.span, t);      /* 1 → 0 */
-        var st = o.el.style;
-
-        /* these carry the reveal's own .8s/1.3s transition, which would
-           animate every value written here — the fade would then trail the
-           scroll by most of a second and stop reading as scroll-driven */
-        st.transition = 'none';
-        st.opacity = (o.floor ? o.floor + (1 - o.floor) * a : a).toFixed(3);
-
-        if (o.y || o.scale) {
-          var dy = ((1 - a) * o.y).toFixed(1);
-          var sc = o.scale ? (o.scale + (1 - o.scale) * a).toFixed(4) : 1;
-          st.transform = 'translate3d(0,' + dy + 'px,0)' + (o.scale ? ' scale(' + sc + ')' : '');
-        }
-        if (o.cut) st.pointerEvents = a < 0.06 ? 'none' : '';
-      }
-    });
-  }
 
   /* ---- 3. headings arrive a unit at a time ------------------------------ */
   /* Latin splits on spaces. Chinese has none, so the unit is the character —
@@ -305,7 +220,6 @@
 
   /* ---- go --------------------------------------------------------------- */
   function boot() {
-    wireHeroExit();
     wireReveals();
   }
 

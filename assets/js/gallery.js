@@ -298,7 +298,7 @@
   var rate = IDLE, angle = 0, spin = 0, prev = 0, running = false, raf = 0, hot = false;
 
   function resize() {
-    var r = host.getBoundingClientRect();
+    var r = { width: host.clientWidth, height: host.clientHeight };
     if (!r.width || !r.height) return;
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = Math.round(r.width * DPR);
@@ -345,14 +345,14 @@
     ctx.restore();
   }
 
-  function drawPlate(q, img) {
+  function drawPlate(q, img, light) {
     if (Math.abs(q.ex * q.fy - q.ey * q.fx) < 0.5 / (A * A)) return;   /* edge on */
 
     /* a plate whose face is turned away from the eye is a sliver, and a sliver
        that is also bright reads as a rendering fault — fade it out instead */
     var alpha = (q.face - 0.05) / 0.16;
     if (alpha <= 0) return;
-    if (alpha < 1) ctx.globalAlpha = alpha * alpha;
+    ctx.globalAlpha = light * Math.pow(Math.min(1, alpha), 2);
 
     ctx.setTransform(
       A * q.ex * 2 / TS, A * q.ey * 2 / TS,
@@ -369,7 +369,10 @@
     ctx.clearRect(0, 0, W, H);
     ctx.imageSmoothingQuality = 'high';
 
+    var light = host.orbitLight === undefined ? 1 : host.orbitLight;
+    ctx.globalAlpha = light;
     drawTray();
+    ctx.globalAlpha = 1;
 
     var list = [], i;
     for (i = 0; i < N; i++) {
@@ -381,7 +384,7 @@
     list.sort(function (a, b) { return a.z - b.z; });   /* far first */
 
     for (i = 0; i < list.length; i++) {
-      drawPlate(list[i], (list[i].z > 0 ? FRONT : BACK)[list[i].i]);
+      drawPlate(list[i], (list[i].z > 0 ? FRONT : BACK)[list[i].i], list[i].i === 0 ? 1 : light);
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
@@ -396,7 +399,7 @@
     var want = hot ? HOT : IDLE;
     rate += (want - rate) * Math.min(1, dt / 0.45);
 
-    if (!dragging) {
+    if (!dragging && (host.orbitLight === undefined || host.orbitLight >= 1)) {
       angle = (angle + dt * (rate * TAU / DUR + spin)) % TAU;
       /* the throw decays; below the idle rate it is indistinguishable anyway */
       spin *= Math.exp(-2.6 * dt);
@@ -425,6 +428,7 @@
      band that sits below the fold, so the textures are baked the first time
      the band is actually about to be seen. */
   var built = false;
+  var inView = false;
   function build() {
     if (built) return;
     built = true;
@@ -433,9 +437,23 @@
       FRONT.push(front);
       BACK.push(bakeBack(front));
     }
+    var cover = new Image();
+    cover.onload = function () {
+      var x = FRONT[0].getContext('2d');
+      x.save();
+      x.globalCompositeOperation = 'source-atop';
+      x.drawImage(cover, 0, 0, TS, TS);
+      x.restore();
+      BACK[0] = bakeBack(FRONT[0]);
+      render();
+    };
+    cover.src = 'assets/works/descent.webp';
   }
 
   resize();
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () { resize(); render(); }).observe(host);
+  }
 
   /* ---- pointer + drag -------------------------------------------------- */
   /* A once-per-frame loop that never responds to anything is a screen saver.
@@ -502,7 +520,8 @@
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting) { stop(); return; }
+      inView = entries[0].isIntersecting;
+      if (!inView) { stop(); return; }
       build();
       render();
       start();
@@ -514,7 +533,7 @@
   }
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stop(); else if (!document.hidden) start();
+    if (document.hidden) stop(); else if (inView) start();
   });
 
   var q = 0;

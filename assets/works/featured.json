@@ -1,0 +1,16 @@
+{
+  "item": {
+    "label": "交互实验 · 滚动叙事",
+    "title": "引力之内",
+    "desc": "一次用滚动控制镜头的空间实验。指尖往下，视线穿过星标，落进展廊。",
+    "detail": "入口藏在星标缺失的一道光里。滚动时，那颗游离的点先弯回中心，远处的尘埃随它收拢，近处的粒子从视野边缘擦过。展廊在暗心里逐渐展开。往回滑，可以沿原路离开。",
+    "href": "work.html?w=descent",
+    "image": "assets/works/descent.webp",
+    "preview": "assets/works/descent-motion.webp",
+    "featured": true,
+    "caption": "首页滚动实录",
+    "demo": "index.html#hero"
+  },
+  "homeLead": "从一次滚动开始，看看我做过的界面和动效。",
+  "indexLead": "一些可以亲手试试的交互，以及排版和配色的练习。"
+}

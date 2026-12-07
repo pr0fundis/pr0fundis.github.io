@@ -71,6 +71,11 @@
     var tpl = id && document.getElementById(id);
     if (!tpl || !Array.isArray(items)) return;
 
+    // Feature the new work in the lists while preserving existing numbered detail URLs.
+    if (items.some(function (item) { return item.featured; })) {
+      items = items.filter(function (item) { return item.featured; })
+        .concat(items.filter(function (item) { return !item.featured; }));
+    }
     var out = document.createDocumentFragment();
 
     /* an index page shows a taste of a list, the list page shows the list.
@@ -84,6 +89,7 @@
       var frag = tpl.content.cloneNode(true);
       var node = frag.firstElementChild;
       if (!node) continue;
+      if (item.featured) node.classList.add('work-featured');
 
       bindText(frag, item);
       bindHref(frag, item);
@@ -96,6 +102,15 @@
       var img = frag.querySelector('img');
       if (img) {
         if (item.image) {
+          if (item.preview) {
+            var picture = document.createElement('picture');
+            var source = document.createElement('source');
+            source.media = '(prefers-reduced-motion: no-preference)';
+            source.srcset = item.preview;
+            picture.appendChild(source);
+            img.replaceWith(picture);
+            picture.appendChild(img);
+          }
           img.setAttribute('src', item.image);
           img.setAttribute('alt', item.title || '');
         } else {
@@ -144,12 +159,23 @@
 
   /* no-cache, not no-store: every page needs this file, and a revalidation is
      a 304 while a no-store fetch is the whole document again */
-  window.__contentReady = fetch('content.json', { cache: 'no-cache' })
-    .then(function (r) {
+  function readJson(path) {
+    return fetch(path, { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
-    })
-    .then(function (data) {
+    });
+  }
+  var showsWorks = document.querySelector('[data-c-list="works.items"], #projectTitle');
+  var featured = showsWorks ? readJson('assets/works/featured.json').catch(function () { return null; }) : null;
+  window.__contentReady = Promise.all([readJson('content.json'), featured])
+    .then(function (files) {
+      var data = files[0];
+      var feature = files[1];
+      if (feature) {
+        data.works.items.push(feature.item);
+        data.works.lead = feature.homeLead;
+        data.pages.works.lead = feature.indexLead;
+      }
       boot(data);
       return data;
     })

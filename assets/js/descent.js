@@ -85,8 +85,7 @@
     if (active && !frame) frame = requestAnimationFrame(paint);
   }
   function measure() {
-    const compact = window.innerWidth <= 900;
-    active = !reduced.matches && (compact ? window.innerHeight >= 570 : window.innerHeight >= 460);
+    active = !reduced.matches;
     document.body.classList.toggle('has-descent', active);
     stage.inert = false;
     mark.captureProgress = 0;

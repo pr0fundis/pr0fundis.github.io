@@ -2495,7 +2495,17 @@
       if (nextIndex === selectedIndex && !announce) return;
       selectedIndex = nextIndex;
       const book = BOOKS[selectedIndex];
-      selectionTitle.textContent = book.title;
+      selectionTitle.setAttribute("aria-label", book.title);
+      const letters = Array.from(book.title);
+      selectionTitle.replaceChildren(...letters.map((letter, i) => {
+        const glyph = document.createElement("span");
+        const u = i / Math.max(1, letters.length - 1);
+        glyph.textContent = letter === " " ? "\u00a0" : letter;
+        glyph.setAttribute("aria-hidden", "true");
+        glyph.style.display = "inline-block";
+        glyph.style.transform = `translateY(calc(var(--pull, 0) * ${Math.sin(u * Math.PI) * .48}em)) skewX(calc(var(--pull, 0) * ${(u - .5) * 48}deg))`;
+        return glyph;
+      }));
       selectionNote.textContent = book.note;
       counter.textContent = `${pad(selectedIndex + 1)} / ${pad(BOOKS.length)}`;
       paletteLabel.textContent = book.paletteLabel;
@@ -3694,7 +3704,11 @@
         shelfStage.position.z = damp(shelfStage.position.z, 0, 10, delta);
         camera.position.x = damp(camera.position.x, shelfCameraPosition.x, 8, delta);
         camera.position.y = damp(camera.position.y, shelfCameraPosition.y, 8, delta);
-        camera.position.z = damp(camera.position.z, shelfCameraPosition.z, 8, delta);
+        const offset = position - Math.round(position);
+        const pull = reducedMotion ? 0 : Math.sin(Math.PI * offset);
+        selectionTitle.style.setProperty("--pull", pull.toFixed(3));
+        const approach = 1.15 * pull * pull;
+        camera.position.z = damp(camera.position.z, shelfCameraPosition.z - approach, 8, delta);
         transitionCameraTarget.copy(shelfCameraTarget);
         currentViewOffsetX = 0;
         applyDetailViewOffset();

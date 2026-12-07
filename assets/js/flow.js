@@ -220,7 +220,7 @@
 
   /* ---- go --------------------------------------------------------------- */
   function boot() {
-    wireReveals();
+    if (!document.querySelector(".home-page,.page-head,.project-main")) wireReveals();
   }
 
   /* the cards and the note body are built from content.json, so the nodes this

@@ -188,3 +188,12 @@
       return null;
     });
 })();
+
+// The camera uses the populated DOM, including note and project detail copy.
+var depthModule = import('./depth-pages.js').catch(function (error) {
+  console.warn('[depth]', error);
+  return null;
+});
+Promise.all([window.__contentReady, depthModule]).then(function (results) {
+  if (results[0] && results[1]) requestAnimationFrame(results[1].start);
+});

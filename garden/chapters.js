@@ -13,6 +13,7 @@
   const loomWindow = loom.querySelector('.loom-window');
   const pinned = () => layout.matches && !reduce.matches;
   let travel = 0, pageOffset = 0;
+  let endingOverride=null;
   function samplerStart() {
     return scrollY + loom.getBoundingClientRect().top + loomWindow.offsetHeight;
   }
@@ -65,7 +66,7 @@
     const box=loom.getBoundingClientRect();
     const height=document.documentElement.clientHeight;
     const aboutBox=about.getBoundingClientRect();
-    drawLastStitch(aboutBox,height,reduce.matches);
+    drawLastStitch(aboutBox,height,reduce.matches,endingOverride);
     if(!reduce.matches){
       const cover=entry(works.getBoundingClientRect().top,height);
       const studioEntry=entry(box.top,height);
@@ -119,5 +120,6 @@
     works.classList.add('on-shelf');observer.disconnect();
   },{threshold:.12}).observe(works);
   new ResizeObserver(queue).observe(about);
+  bindReturnHome(about,home,reduce,drawLastStitch,value=>{endingOverride=value;queue();});
   measure();paint();
 })();

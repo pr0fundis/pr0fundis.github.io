@@ -28,7 +28,7 @@ function bindLastStitch(about) {
   }
 
   let geometry='',lastProgress=-1,points=[];
-  return function draw(box, viewportHeight, reduced) {
+  function draw(box, viewportHeight, reduced, override) {
     if(box.top>viewportHeight && !reduced)return;
     const width=canvas.clientWidth,height=canvas.clientHeight;
     if(!width || !height)return;
@@ -46,9 +46,11 @@ function bindLastStitch(about) {
     }
     const visible=Math.max(0,Math.round(viewportHeight-box.top));
     const vertical=Math.max(1,endY+22);
-    const p=reduced?1:visible<vertical
+    const normal=reduced?1:visible<vertical
       ? .68*visible/vertical
       : .68+.32*clamp((visible-vertical)/29);
+    const p=override??normal;
+    draw.progress=p;
     if(p===lastProgress)return;
     lastProgress=p;ctx.clearRect(0,0,width,height);
     if(!p)return;
@@ -73,7 +75,7 @@ function bindLastStitch(about) {
       ctx.beginPath();ctx.moveTo(x,y);
       ctx.bezierCurveTo(x-loop*1.5,y-loop*1.4,x+loop*.8,y-loop*1.6,x,y);
       ctx.bezierCurveTo(x-loop*.75,y+loop,x+loop,y+loop*.9,x,y);
-      ctx.strokeStyle='#dd8892';ctx.lineWidth=1.45;ctx.stroke();
+      ctx.strokeStyle='#dd8892';ctx.lineWidth=1.45;ctx.globalAlpha=Math.min(1,finish/.18);ctx.stroke();ctx.globalAlpha=1;
     }
     if(p<1){
       ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(next.y-prev.y,next.x-prev.x));
@@ -84,4 +86,5 @@ function bindLastStitch(about) {
       ctx.restore();
     }
   };
+  return draw;
 }

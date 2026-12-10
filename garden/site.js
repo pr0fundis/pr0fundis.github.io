@@ -58,7 +58,7 @@
     for(const cluster of marks.children)cluster.classList.add('rooted');
     fragments[active].append(...marks.children);
   }
-  let exitAnimation=null, retiringPage=null;
+  let exitAnimation=null, retiringPage=null, journey=null;
   const evidence=$('.evidence');
   function snapshotPage(previous, next){
     if(motion.matches)return;
@@ -81,6 +81,7 @@
     });
   }
   function endTurn(){
+    journey?.cancel();journey=null;
     retiringPage?.remove();retiringPage=null;
     for(const el of [dialog,$('.project-flower'),$('.project-copy')])
       for(const animation of el.getAnimations())animation.cancel();
@@ -103,18 +104,17 @@
     if(!dialog.open)dialog.showModal();
     dialog.scrollTo({top:0,behavior:'instant'});$('.close').focus({preventScroll:true});
     if(!motion.matches){
-      const start=origin?.x??innerWidth/2;
-      if(!switching)dialog.animate(inkFrames(start,origin?.y??innerHeight/2),{duration:590,easing:'cubic-bezier(.22,.68,.28,1)'});
-      const art=$('.project-flower'),dest=art.getBoundingClientRect();
-      const src=trigger?.querySelector('img')?.getBoundingClientRect();
-      let opening='translateY(18px) scale(.91)';
-      if(!switching&&src&&dest.width&&src.width){
-        const dx=src.left+src.width/2-dest.left-dest.width/2;
-        const dy=src.top+src.height/2-dest.top-dest.height/2;
-        const ratio=Math.max(.22,Math.min(1,src.height/dest.height));
-        opening='translate('+dx+'px,'+dy+'px) scale('+ratio+')';
+      if(trigger){
+        const previousLeaf=switching?retiringPage:null;
+        journey=flowerTurn(dialog,trigger,false,0,previousLeaf);
+        if(previousLeaf && journey)journey.finished.then(()=>{
+          if(retiringPage===previousLeaf)retiringPage=null;
+        });
       }
-      art.animate([{transform:opening,opacity:.62},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.18,.74,.25,1)'});
+      if(!journey){
+        if(!switching)dialog.animate(inkFrames(origin?.x??innerWidth/2,origin?.y??innerHeight/2),{duration:550,easing:'ease-out'});
+        $('.project-flower').animate([{transform:'translateY(18px) scale(.91)',opacity:.62},{transform:'none',opacity:1}],{duration:620,easing:'ease-out'});
+      }
       $('.project-copy').animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:440,delay:170,fill:'backwards'});
     }
     origin=null;
@@ -134,18 +134,19 @@
   }
   async function leaveProject(explicit){
     if(!dialog.open||exitAnimation)return;
+    const startingPoint=retiringPage ? 1 : (journey?.progress??1);
     endTurn();
     const page=active,fromSampler=!!trigger?.closest('.sample-reel');
     const destination=fromSampler?'sampler':'works';
     if(explicit && !fromSampler){
       const r=trigger?.getBoundingClientRect();
-      if(!r || r.bottom<0 || r.top>innerHeight)$('#works').scrollIntoView({behavior:'instant'});
+      if(!r || r.bottom<0 || r.top>innerHeight)(trigger||$('#works')).scrollIntoView({behavior:'instant',block:'center'});
     }
     const r=trigger?.querySelector('img')?.getBoundingClientRect();
     const x=r?Math.max(0,Math.min(innerWidth,r.left+r.width/2)):innerWidth/2;
     const y=r?Math.max(0,Math.min(innerHeight,r.top+r.height/2)):innerHeight/2;
     if(!motion.matches){
-      const anim=dialog.animate(inkFrames(x,y).reverse(),{duration:320,easing:'cubic-bezier(.45,0,.7,.25)',fill:'forwards'});
+      const anim=(trigger && flowerTurn(dialog,trigger,true,startingPoint)) || dialog.animate(inkFrames(x,y).reverse(),{duration:320,easing:'cubic-bezier(.45,0,.7,.25)',fill:'forwards'});
       exitAnimation=anim;
       await anim.finished.catch(()=>{});
       if(exitAnimation!==anim)return;
@@ -195,13 +196,11 @@
     const r=field.getBoundingClientRect();plant(e.detail?e.clientX:r.left+r.width*.62,e.detail?e.clientY:r.top+r.height*.5);
   });
   const lid=$('.blink img');let blinkTimer=0,blinkAnimation=null,heroVisible=false;
-  const followBlink=window.attachPortraitGaze?.(document.getElementById('home'),lid);
   function scheduleBlink(delay){
     clearTimeout(blinkTimer);if(!heroVisible||document.hidden||dialog.open||motion.matches||!lid.naturalWidth)return;
     blinkTimer=setTimeout(()=>{
       const sequence=[0,2,5,8,9,9,9,8,6,4,2,0];
       blinkAnimation=lid.animate(sequence.map(n=>({transform:'translateY(-'+n*10+'%)',easing:'steps(1,end)'})),{duration:384});
-      followBlink?.(blinkAnimation);
       scheduleBlink(3400+Math.random()*1700);
     },delay);
   }

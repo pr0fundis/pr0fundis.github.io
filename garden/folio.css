@@ -73,3 +73,12 @@
 
 .cluster.rooted :is(.mark,.star,.filament), .folio-leaves :is(.mark,.star,.filament) {animation:none}
 .folio-leaves .ripple {display:none}
+
+.flower-journey:popover-open {
+  display:block;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;background:transparent;pointer-events:none;overflow:hidden;
+}
+.flower-journey::backdrop {background:transparent;pointer-events:none}
+.flower-journey canvas,.flower-journey img {position:absolute;inset:0 auto auto 0;pointer-events:none}
+.flower-journey canvas {width:100%;height:100%}
+.flower-journey img {max-width:none;object-fit:contain}

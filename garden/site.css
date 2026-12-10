@@ -70,10 +70,6 @@
 }
 
 :root{scroll-padding-top:0}.to-sampler{display:inline-block;margin-left:24px;color:#e8bcbb;font-size:14px;border-bottom:1px solid currentColor;padding:6px 0}.mark{translate:-50% -96%}
-@media(prefers-reduced-motion:no-preference){
-  .studio.at-loom .hoop{animation:uncover-thread .85s cubic-bezier(.22,.68,.3,1) both}
-  @keyframes uncover-thread{from{clip-path:inset(0 83% 0 0);opacity:.3}to{clip-path:inset(0);opacity:1}}
-}
 @media(max-width:550px){.studio h2 br{display:initial}.studio-copy h2{line-height:1.14}}
 
 /* Each edge belongs to its sheet, so it retracts along the same path on the way back. */
@@ -87,13 +83,6 @@
     transform:scaleY(calc(1 + .78 * var(--fringe-stretch,0)));
     background-image:url("selvedge.webp"),linear-gradient(#38282c3b,transparent 64%);
   }
-  .chapter-loom::before{
-    content:"";position:absolute;z-index:2;inset:-1px 0 auto;height:clamp(42px,11svh,115px);
-    pointer-events:none;transform-origin:left top;transform:scaleY(var(--paper-fold,0));
-    clip-path:polygon(0 0,100% 0,100% 3%,70% 15%,37% 54%,18% 71%,0 100%);
-    background:linear-gradient(175deg,#f7edde 6%,#dfd2bc 35%,#c2ac91 50%,#f2e5ce 58%,#8b786b 72%,#493c3c 97%);
-  }
-  .studio-copy{translate:calc(30px * (1 - var(--entry,1))) 0}
   .chapter-loom::after{
     content:"";position:absolute;z-index:2;bottom:-1px;left:0;right:0;height:clamp(24px,5svh,58px);
     pointer-events:none;transform-origin:50% 100%;transform:scaleY(calc(.36 + .64 * var(--roll-fold,0)));
@@ -122,3 +111,60 @@
   }
   .sample-heading{translate:calc(28px * (1 - var(--entry,1))) 0}
 }
+
+/* The bottom of the portfolio sheet rolls into the darker cloth on the frame. */
+#works {padding-bottom:clamp(36px,5vh,62px)}
+.chapter-loom::before {
+  content:"";position:absolute;z-index:2;inset:-1px 0 auto;height:32px;pointer-events:none;
+  background:
+    repeating-linear-gradient(100deg,#8f5050 0 2px,transparent 2px 7px) 0 42% / auto 2px repeat-x,
+    linear-gradient(#e9ddc4 0%,#faf0dc 24%,#deccb1 54%,#9c8273 75%,#4a363d 91%,#1b151a);
+  box-shadow:0 4px 8px #130a133d;
+}
+#studio {--silk:#d76b7b}
+#studio .hoop::before {
+  width:min(94%,61svh);height:auto;aspect-ratio:1;border-radius:50%;transform:none;opacity:1;filter:none;
+  background:radial-gradient(circle at 46% 35%,#3a2b36,#201822 72%);
+  border:clamp(3px,.65vw,9px) double #a17c6f;
+  box-shadow:inset 0 0 38px #09060b70,0 15px 30px #06050960;
+}
+#studio .hoop::after {
+  width:min(89%,58svh);height:auto;aspect-ratio:1;border-radius:50%;transform:none;opacity:.6;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,#cab7ae12 3px 4px),repeating-linear-gradient(90deg,#e0bba811 0 1px,transparent 1px 4px);
+  box-shadow:inset 0 0 0 1px #c09c8f40;
+}
+#studio .sewing {height:min(80%,53svh)}
+.sewing-note {min-height:3.9em}
+.sewing-patterns {display:flex;flex-wrap:wrap;gap:8px;margin:19px 0 0}
+.studio .sewing-patterns button {
+  display:inline-flex;align-items:center;gap:8px;padding:6px 12px;
+  border:1px solid #c2a5974d;border-radius:2px;background:#211821;color:#e0d3c8;
+}
+.studio .sewing-patterns button:is(:hover,[aria-pressed="true"]) {border-color:var(--silk);color:#fff2e0;background:#36252f}
+.sewing-patterns i {width:13px;height:7px;border-radius:48%;background:#ae8acd;box-shadow:inset 0 1px #fff4}
+.sewing-patterns [data-pattern="poppy"] i {background:#c85f70}
+.sewing-patterns [data-pattern="magnolia"] i {background:#d9c49b}
+#studio .sewing-steps {margin-top:17px}
+#studio .sewing-steps .on {border-color:var(--silk);color:var(--silk)}
+#about .last-stitch {position:absolute;z-index:3;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+#about footer a {position:relative;z-index:4}
+@media(prefers-reduced-motion:no-preference){
+  .chapter-loom::before {
+    height:clamp(19px,4.2svh,44px);clip-path:none;transform-origin:50% 0;
+    transform:scaleY(calc(.32 + .68 * var(--paper-fold,0)));
+    background:repeating-linear-gradient(100deg,#8f5050 0 2px,transparent 2px 7px) 0 42% / auto 2px repeat-x,
+      linear-gradient(#e9ddc4 0%,#faf0dc 24%,#deccb1 54%,#9c8273 75%,#4a363d 91%,#1b151a);
+  }
+  #studio .hoop {translate:0 calc(20px * (1 - var(--entry,1)))}
+  .studio-copy {translate:0 calc(12px * (1 - var(--entry,1)))}
+}
+@media(max-width:550px){
+  #studio .hoop {height:290px}
+  #studio .hoop::before {width:min(96%,282px)}
+  #studio .hoop::after {width:min(90%,264px)}
+  #studio .sewing{height:78%}
+  .sewing-note {min-height:0}
+}
+
+
+#studio h2 em {color:var(--silk)}

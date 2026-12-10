@@ -1,0 +1,87 @@
+function bindLastStitch(about) {
+  const canvas=about.querySelector('.last-stitch');
+  const ctx=canvas.getContext('2d');
+  const footer=about.querySelector('footer');
+  const wordmark=footer.firstElementChild;
+  if(!ctx)return ()=>{};
+  const margin=()=>wordmark.getBoundingClientRect().left-about.getBoundingClientRect().left;
+  const clamp=n=>Math.max(0,Math.min(1,n));
+  const mix=(a,b,t)=>a+(b-a)*t;
+
+  // Sample the curve once per layout and use its length to advance the needle evenly.
+  function makePath(width,endX,endY,gutter) {
+    const right=width-gutter*.47;
+    const points=[{x:right,y:1,distance:0}];
+    function curve(x1,y1,x2,y2,x3,y3){
+      const start=points.at(-1);
+      for(let i=1;i<=36;i++){
+        const t=i/36,s=1-t,previous=points.at(-1);
+        const x=s*s*s*start.x+3*s*s*t*x1+3*s*t*t*x2+t*t*t*x3;
+        const y=s*s*s*start.y+3*s*s*t*y1+3*s*t*t*y2+t*t*t*y3;
+        points.push({x,y,distance:previous.distance+Math.hypot(x-previous.x,y-previous.y)});
+      }
+    }
+    curve(right+11,endY*.16,right-8,endY*.32,right,endY*.55);
+    curve(right+10,endY*.79,right-6,endY*.99,right-39,endY);
+    curve(mix(right,endX,.31),endY+5,mix(right,endX,.71),endY-4,endX,endY);
+    return points;
+  }
+
+  let geometry='',lastProgress=-1,points=[];
+  return function draw(box, viewportHeight, reduced) {
+    if(box.top>viewportHeight && !reduced)return;
+    const width=canvas.clientWidth,height=canvas.clientHeight;
+    if(!width || !height)return;
+    const brand=wordmark.getBoundingClientRect();
+    const endX=Math.min(brand.right-box.left+20,width*.66);
+    const endY=footer.offsetTop+1;
+    const gutter=margin();
+    const key=[width,height,endX.toFixed(1),endY.toFixed(1),gutter,devicePixelRatio].join('/');
+    if(key!==geometry){
+      const dpr=Math.min(devicePixelRatio,1.5);
+      canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+      ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+      points=makePath(width,endX,endY,gutter);
+      geometry=key;lastProgress=-1;
+    }
+    const visible=Math.max(0,Math.round(viewportHeight-box.top));
+    const vertical=Math.max(1,endY+22);
+    const p=reduced?1:visible<vertical
+      ? .68*visible/vertical
+      : .68+.32*clamp((visible-vertical)/29);
+    if(p===lastProgress)return;
+    lastProgress=p;ctx.clearRect(0,0,width,height);
+    if(!p)return;
+    const length=points.at(-1).distance;
+    const turn=points[72].distance;
+    const distance=p<.68 ? turn*p/.68 : mix(turn,length,clamp((p-.68)/.2));
+    let i=1;
+    ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
+    for(;i<points.length-1&&points[i].distance<distance;i++)ctx.lineTo(points[i].x,points[i].y);
+    const prev=points[i-1], next=points[i];
+    const t=(distance-prev.distance)/(next.distance-prev.distance);
+    const x=mix(prev.x,next.x,t),y=mix(prev.y,next.y,t);
+    ctx.lineTo(x,y);ctx.lineJoin='round';ctx.lineCap='round';
+    ctx.strokeStyle='#0d070c';ctx.lineWidth=4.3;ctx.stroke();
+    ctx.strokeStyle='#d36a7a';ctx.lineWidth=2.3;ctx.stroke();
+    ctx.strokeStyle='#f2b2a2';ctx.lineWidth=.7;ctx.setLineDash([1.2,4]);ctx.stroke();ctx.setLineDash([]);
+
+    const finish=clamp((p-.88)/.12);
+    if(finish>0){
+      // A loose loop tightens into the knot beside the signature.
+      const loop=mix(21,4,finish);
+      ctx.beginPath();ctx.moveTo(x,y);
+      ctx.bezierCurveTo(x-loop*1.5,y-loop*1.4,x+loop*.8,y-loop*1.6,x,y);
+      ctx.bezierCurveTo(x-loop*.75,y+loop,x+loop,y+loop*.9,x,y);
+      ctx.strokeStyle='#dd8892';ctx.lineWidth=1.45;ctx.stroke();
+    }
+    if(p<1){
+      ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(next.y-prev.y,next.x-prev.x));
+      ctx.globalAlpha=1-finish;
+      ctx.beginPath();ctx.moveTo(-29,0);ctx.lineTo(3,0);
+      ctx.strokeStyle='#f2d9c5';ctx.lineWidth=1.65;ctx.stroke();
+      ctx.beginPath();ctx.ellipse(-27,0,2.8,1.15,0,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+    }
+  };
+}

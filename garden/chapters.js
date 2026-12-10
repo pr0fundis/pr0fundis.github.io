@@ -7,6 +7,7 @@
   const home = document.querySelector('#home');
   const works = document.querySelector('#works');
   const about = document.querySelector('#about');
+  const drawLastStitch=bindLastStitch(about);
   const reel = document.querySelector('.sample-reel');
   const prev = document.querySelector('.reel-prev'), next = document.querySelector('.reel-next');
   const loomWindow = loom.querySelector('.loom-window');
@@ -62,11 +63,13 @@
   function paint(){
     queued=false;
     const box=loom.getBoundingClientRect();
+    const height=document.documentElement.clientHeight;
+    const aboutBox=about.getBoundingClientRect();
+    drawLastStitch(aboutBox,height,reduce.matches);
     if(!reduce.matches){
-      const height=document.documentElement.clientHeight;
       const cover=entry(works.getBoundingClientRect().top,height);
       const studioEntry=entry(box.top,height);
-      const end=entry(about.getBoundingClientRect().top,height);
+      const end=entry(aboutBox.top,height);
       setProgress(home,'--cover-turn',cover);
       setProgress(works,'--fringe-stretch',Math.sin(Math.PI*cover));
       setProgress(loom,'--paper-fold',Math.sin(Math.PI*studioEntry));
@@ -111,7 +114,10 @@
   document.querySelectorAll('a[href="#studio"],a[href="#sampler"]').forEach(link=>link.addEventListener('click',e=>{
     if(layout.matches&&!reduce.matches){e.preventDefault();history.pushState(null,'',link.hash);alignChapter(link.hash.slice(1),'smooth');}
   }));
-  new IntersectionObserver(([entry])=>works.classList.toggle('on-shelf',entry.isIntersecting),{threshold:.12}).observe(works);
-  new IntersectionObserver(([e])=>studio.classList.toggle('at-loom',e.isIntersecting),{threshold:.26}).observe(studio);
+  new IntersectionObserver(([entry],observer)=>{
+    if(!entry.isIntersecting)return;
+    works.classList.add('on-shelf');observer.disconnect();
+  },{threshold:.12}).observe(works);
+  new ResizeObserver(queue).observe(about);
   measure();paint();
 })();

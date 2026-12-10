@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100d11"><meta name="description" content="深处花房，一本会开花的个人作品集。用三枝绣花收藏游戏、短片和离线工具。">
 <title>深处花房 · 花间作品集</title>
-<link rel="icon" href="garden/favicon.png"><link rel="preload" as="image" href="garden/portrait.webp"><link rel="stylesheet" href="garden/site.css?v=3">
+<link rel="icon" href="garden/favicon.png"><link rel="preload" as="image" href="garden/portrait.webp"><link rel="stylesheet" href="garden/site.css?v=6">
 <link rel="stylesheet" href="garden/folio.css?v=5">
-<script src="garden/flower-turn.js?v=5" defer></script><script src="garden/evidence-thread.js" defer></script><script src="garden/site.js?v=5" defer></script><script src="garden/embroidery.js" defer></script><script src="garden/chapters.js?v=3" defer></script>
+<script src="garden/flower-turn.js?v=5" defer></script><script src="garden/evidence-thread.js" defer></script><script src="garden/site.js?v=5" defer></script><script src="garden/embroidery.js?v=6" defer></script><script src="garden/last-stitch.js" defer></script><script src="garden/chapters.js?v=6" defer></script>
 </head>
 <body>
 
@@ -38,9 +38,14 @@
 </div>
 </section>
 <div class="chapter-loom"><div class="loom-window"><section id="studio" class="studio" aria-labelledby="studio-title">
-<div class="hoop"><div class="sewing"><canvas width="740" height="760" role="img" aria-label="银针在底稿上依次绣出茎叶、绯红花瓣和金色花蕊"></canvas></div></div>
+<div class="hoop"><div class="sewing"><canvas width="740" height="760" role="img" aria-label="虞美人刺绣"></canvas></div></div>
 <div class="studio-copy"><p class="eyebrow"><span></span>第二章 · 刺绣间</p><h2 id="studio-title">一针一线，<br><em>一朵花。</em></h2>
-<p>这枝虞美人属于《第三声铃·幕后》。我把它从舞台的暗红色里取出来，留下花茎、花瓣和一圈金色花蕊。</p>
+<p class="sewing-note">先勾出茎叶，再用深红和浅粉铺出剧场幕布般的花瓣，最后点出金色花蕊。</p>
+<div class="sewing-patterns" role="group" aria-label="选择绣花">
+<button type="button" data-pattern="iris" aria-pressed="false"><i></i>鸢尾</button>
+<button type="button" data-pattern="poppy" aria-pressed="true"><i></i>虞美人</button>
+<button type="button" data-pattern="magnolia" aria-pressed="false"><i></i>白玉兰</button>
+</div>
 <div class="sewing-steps" aria-hidden="true"><span>勾线</span><i></i><span>铺色</span><i></i><span>收针</span></div>
 <button id="sew-control" type="button">暂停刺绣</button><a class="to-sampler" href="#sampler">展开绣样 →</a></div>
 </section>
@@ -48,7 +53,7 @@
 <section id="about" class="about paper" aria-labelledby="about-title"><p class="eyebrow"><span></span>终章 · 花房主人</p>
 <div class="about-grid"><h2 id="about-title">关于我<span>。</span></h2><div><p class="about-intro">我喜欢把一个念头，<br>做到能玩、能看、能用。</p><p>在游戏里，我琢磨一次招架该停多久。在短片里，我安排第三声铃什么时候响。做工具时，我关心的是，断开网络之后，手里的事情还能不能做完。</p>
 <div class="contact"><a href="https://github.com/pr0fundis" target="_blank" rel="noopener">我的代码主页 ↗</a><a href="mailto:lililililili68688@gmail.com">写封信 ↗</a></div></div></div>
-<footer><a href="#home">深处花房</a><a href="#home">回到开头 ↑</a></footer></section>
+<canvas class="last-stitch" aria-hidden="true"></canvas><footer><a href="#home">深处花房</a><a href="#home">回到开头 ↑</a></footer></section>
 </main>
 <dialog id="project" aria-labelledby="project-title"><div class="project-nav"><span>深处花房 / 作品花谱</span><button type="button" class="close">合上作品 <b>×</b></button></div>
 <div class="project-intro"><div class="flower-field"><button class="plant-button" aria-label="在画布中央种花"></button><div class="marks" aria-hidden="true"></div><img class="project-flower" alt="" draggable="false"><span class="plant-hint">轻点画布种花</span></div>

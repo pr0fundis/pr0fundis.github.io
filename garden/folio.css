@@ -64,7 +64,9 @@
   #project .evidence-content {
     transform-origin:50% 0;
     transform:perspective(1200px) rotateX(calc(var(--unread) * -8deg)) translateY(calc(var(--unread) * 28px));
-    clip-path:inset(0 calc(var(--unread) * 9%) calc(var(--unread) * 18%));
+  }
+  #project .evidence-content video {
+    clip-path:inset(0 calc(var(--unread) * 7%) calc(var(--unread) * 12%));
   }
   #project[data-flower="magnolia"] .flow > div:nth-child(2) { transform:translateY(calc(var(--unread) * 20px)) }
   #project[data-flower="magnolia"] .flow > div:nth-child(3) { transform:translateY(calc(var(--unread) * 40px)) }
@@ -82,3 +84,38 @@
 .flower-journey canvas,.flower-journey img {position:absolute;inset:0 auto auto 0;pointer-events:none}
 .flower-journey canvas {width:100%;height:100%}
 .flower-journey img {max-width:none;object-fit:contain}
+
+/* The same specimen docks above the project material. The seam leads the eye into it. */
+#project .evidence {min-height:100svh;padding-top:clamp(68px,8vh,104px)}
+.evidence-heading {
+  display:flex;justify-content:space-between;align-items:center;gap:18px;
+  max-inline-size:1080px;margin:0 auto clamp(20px,3vh,32px);
+  border-bottom:1px solid color-mix(in srgb,var(--accent) 27%,transparent);
+  position:relative;
+}
+#project .evidence-heading h3 {margin-bottom:12px}
+.evidence-bloom {width:82px;height:112px;object-fit:contain;flex:none;align-self:end;margin-bottom:8px}
+.evidence-heading::after {
+  content:"";position:absolute;bottom:-2px;right:0;width:82px;height:3px;
+  background:repeating-linear-gradient(105deg,var(--stitch) 0 3px,transparent 3px 7px);
+}
+#project[data-flower="iris"] {--stitch:#c5abef}
+#project[data-flower="poppy"] {--stitch:#cd5269}
+#project[data-flower="magnolia"] {--stitch:#c2aa77}
+.evidence-thread {position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+.evidence-thread canvas,.evidence-thread img {position:absolute;left:0;top:0;pointer-events:none}
+.evidence-thread canvas {width:100%;height:100%}
+.evidence-thread img {max-width:none;object-fit:contain}
+#project:is([data-thread="travel"],[data-thread="arrived"]) > .project-intro .project-flower,
+#project:is([data-thread="travel"],[data-thread="suspended"]) .evidence-bloom {visibility:hidden}
+@media(max-width:550px) {
+  .evidence-bloom {width:53px;height:75px}
+  .evidence-heading::after {width:53px}
+}
+
+#project .evidence-content video {
+  box-shadow:0 -2px 0 color-mix(in srgb,var(--stitch) 57%,transparent);
+}
+#project[data-flower="magnolia"] .flow > div {
+  border-top-color:color-mix(in srgb,var(--stitch) 73%,#e7d9ba);
+}

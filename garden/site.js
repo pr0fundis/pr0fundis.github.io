@@ -60,6 +60,7 @@
   }
   let exitAnimation=null, retiringPage=null, journey=null;
   const evidence=$('.evidence');
+  const evidenceThread=attachEvidenceThread(dialog,evidence,motion);
   function snapshotPage(previous, next){
     if(motion.matches)return;
     const ghost=document.createElement('div');
@@ -90,7 +91,7 @@
     const id=location.hash.slice(1),item=items[id];
     if(!item){if(dialog.open)leaveProject(false);return;}
     if(exitAnimation){const interrupted=exitAnimation;exitAnimation=null;interrupted.cancel();}
-    if(active===id&&dialog.open)return;
+    if(active===id&&dialog.open){evidenceThread.resume();return;}
     endTurn();
     const switching=dialog.open;
     if(switching){snapshotPage(active,id);keepGarden();}
@@ -119,7 +120,7 @@
     }
     origin=null;
     document.title=item.title+' · 深处花房';
-    stageEvidence();
+    evidenceThread.select($('.project-flower').src);
   }
   function inkFrames(x,y){
     const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.15;
@@ -146,7 +147,8 @@
     const x=r?Math.max(0,Math.min(innerWidth,r.left+r.width/2)):innerWidth/2;
     const y=r?Math.max(0,Math.min(innerHeight,r.top+r.height/2)):innerHeight/2;
     if(!motion.matches){
-      const anim=(trigger && flowerTurn(dialog,trigger,true,startingPoint)) || dialog.animate(inkFrames(x,y).reverse(),{duration:320,easing:'cubic-bezier(.45,0,.7,.25)',fill:'forwards'});
+      const anim=(trigger && flowerTurn(dialog,trigger,true,startingPoint,null,evidenceThread.flower())) || dialog.animate(inkFrames(x,y).reverse(),{duration:320,easing:'cubic-bezier(.45,0,.7,.25)',fill:'forwards'});
+      evidenceThread.suspend();
       exitAnimation=anim;
       await anim.finished.catch(()=>{});
       if(exitAnimation!==anim)return;
@@ -162,21 +164,10 @@
   dialog.addEventListener('cancel',e=>{e.preventDefault();leaveProject(true);});
   $('.next-project').onclick=()=>go(names[(names.indexOf(active)+1)%names.length]);
   $('.evidence-jump').onclick=()=>{
-    evidence.scrollIntoView({behavior:motion.matches?'instant':'smooth'});
+    dialog.scrollTo({top:evidence.offsetTop,behavior:motion.matches?'instant':'smooth'});
     evidence.focus({preventScroll:true});
   };
-  let proofFrame=0;
-  function stageEvidence(){
-    proofFrame=0;
-    if(!dialog.open||motion.matches){evidence.style.removeProperty('--unread');return;}
-    const h=dialog.clientHeight, top=evidence.getBoundingClientRect().top;
-    const progress=Math.min(1,Math.max(0,(h-top)/Math.max(1,h*.56)));
-    evidence.style.setProperty('--unread',(1-progress).toFixed(3));
-  }
-  function queueProof(){if(!proofFrame)proofFrame=requestAnimationFrame(stageEvidence);}
-  dialog.addEventListener('scroll',queueProof,{passive:true});
-  window.addEventListener('resize',queueProof);
-  motion.addEventListener('change',()=>{retiringPage?.remove();retiringPage=null;queueProof();});
+  motion.addEventListener('change',()=>{retiringPage?.remove();retiringPage=null;});
   const stopClip=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)clip?.pause();});stopClip.observe($('.evidence'));
   function plant(x,y){
     const r=field.getBoundingClientRect(),u=(x-r.left)/r.width*100,v=(y-r.top)/r.height*100;

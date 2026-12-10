@@ -1,5 +1,5 @@
 // One reversible timeline drives the specimen, the fabric and the scene reveal.
-function flowerTurn(dialog, trigger, closing, initial = closing ? 1 : 0, outgoing = null) {
+function flowerTurn(dialog, trigger, closing, initial = closing ? 1 : 0, outgoing = null, shownFlower = null) {
   const source = outgoing?.querySelector('.project-flower') || trigger?.querySelector('img');
   const hero = dialog.querySelector('.project-flower');
   if (!source || !('showPopover' in HTMLElement.prototype)) return null;
@@ -28,7 +28,7 @@ function flowerTurn(dialog, trigger, closing, initial = closing ? 1 : 0, outgoin
     const width=Math.min(r.width,r.height*aspect);
     return {x:r.left+r.width/2,y:r.top+r.height/2,w:width,h:width/aspect};
   }
-  const from=bounds(source), to=bounds(hero);
+  const from=bounds(source), to=bounds(shownFlower || hero);
   const offscreen=to.y+to.h/2<0;
   if(offscreen)to.y=-Math.min(70,to.h*.16);
   const same=bloom.src===reveal.src;

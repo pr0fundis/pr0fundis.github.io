@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#100d11"><meta name="description" content="深处花房，一本会开花的个人作品集。用三枝绣花收藏游戏、短片和离线工具。">
 <title>深处花房 · 花间作品集</title>
 <link rel="icon" href="garden/favicon.png"><link rel="preload" as="image" href="garden/portrait.webp"><link rel="stylesheet" href="garden/site.css?v=3">
-<link rel="stylesheet" href="garden/folio.css?v=4">
-<script src="garden/flower-turn.js" defer></script><script src="garden/site.js?v=4" defer></script><script src="garden/embroidery.js" defer></script><script src="garden/chapters.js?v=3" defer></script>
+<link rel="stylesheet" href="garden/folio.css?v=5">
+<script src="garden/flower-turn.js?v=5" defer></script><script src="garden/evidence-thread.js" defer></script><script src="garden/site.js?v=5" defer></script><script src="garden/embroidery.js" defer></script><script src="garden/chapters.js?v=3" defer></script>
 </head>
 <body>
 
@@ -54,6 +54,9 @@
 <div class="project-intro"><div class="flower-field"><button class="plant-button" aria-label="在画布中央种花"></button><div class="marks" aria-hidden="true"></div><img class="project-flower" alt="" draggable="false"><span class="plant-hint">轻点画布种花</span></div>
 <div class="project-copy"><p class="eyebrow"><span></span><span id="project-type"></span></p><h2 id="project-title"></h2><p class="project-description"></p><dl class="project-facts"></dl>
 <div class="project-actions"><button class="evidence-jump" type="button"></button><button class="next-project" type="button">下一件作品 →</button></div></div></div>
-<section class="evidence" tabindex="-1"><p class="eyebrow"><span></span>作品内页</p><h3></h3><div class="evidence-content"></div></section>
+<section class="evidence" tabindex="-1" aria-labelledby="evidence-title">
+<header class="evidence-heading"><div><p class="eyebrow"><span></span>作品内页</p><h3 id="evidence-title"></h3></div><img class="evidence-bloom" alt=""></header>
+<div class="evidence-content"></div></section>
+<div class="evidence-thread" aria-hidden="true" hidden><canvas></canvas><img alt=""></div>
 </dialog>
 </body></html>

@@ -1,251 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-c="site.title">Profunfis｜界面与工具</title>
-<meta name="description" content="我做的界面和工具，还有写下来的东西。" data-c-attr="content:site.desc">
-<meta name="theme-color" content="#07050D">
-<meta name="color-scheme" content="dark">
-<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/site.css?v=bd77c318">
-<script>(function(d,s){d.className+=" js";try{if(s.getItem("nav-leaving")==="1"){s.removeItem("nav-leaving");d.className+=" is-arriving";}}catch(e){}})(document.documentElement,sessionStorage);</script>
-<style>.home-bookshelf{scroll-margin-top:12px;width:100%;height:clamp(590px,88vh,820px);overflow:hidden;border:1px solid rgba(195,186,255,.2);border-radius:22px;background:#100d1b;box-shadow:0 35px 80px -45px #000}.home-bookshelf iframe{display:block;width:100%;height:100%;border:0}.home-bookshelf-hint{margin-top:18px;color:rgba(232,227,247,.7);font-size:14px;line-height:1.7}.home-bookshelf-hint + .notes-list{margin-top:36px}.home-bookshelf-hint a{margin-left:12px;color:#d4c5ff}@media(max-width:700px){.home-bookshelf{height:680px;border-radius:14px}.home-bookshelf-hint a{display:inline-block;margin-left:0;margin-top:8px}}</style><style>.home-page .hero,html.no-space .home-page .hero{background:transparent}.home-page .hero::before,.home-page .hero::after{display:none}.home-page .veil{display:none}.home-page .hero .lede{clip-path:none}.js .home-page .hero .rise,.js .home-page .hero .fade{opacity:1;transform:none}.js .home-page .hero .mask{clip-path:none}.js .home-page .dock{opacity:1}.js .home-page .dock-item{clip-path:none}</style><style>.notes-portal{position:relative;display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:320px;padding:clamp(28px,6vw,70px);overflow:hidden;border:1px solid rgba(195,186,255,.23);border-radius:22px;background:radial-gradient(circle at 25% 40%,#38305b,#171324 55%,#100d1b);color:#f5f1ff;text-decoration:none}.notes-portal-art{display:flex;align-items:center;justify-content:center;flex:1;min-height:220px;perspective:800px}.notes-portal-art i{display:block;width:clamp(65px,10vw,115px);height:clamp(130px,19vw,220px);margin-left:-12px;border:1px solid #bfb1e066;border-radius:3px 9px 9px 3px;background:linear-gradient(120deg,#16112b,#59477d);box-shadow:0 25px 40px #0008;transform:rotate(-8deg)}.notes-portal-art i:nth-child(2){background:linear-gradient(120deg,#241c36,#927c9b);transform:rotate(2deg)}.notes-portal-art i:nth-child(3){background:linear-gradient(120deg,#201b36,#49446f);transform:rotate(12deg)}.notes-portal-copy{display:grid;gap:22px;flex:1}.notes-portal-copy small{letter-spacing:.18em;color:#c4b5df}.notes-portal-copy strong{font-size:clamp(26px,3.5vw,46px);line-height:1.3;font-weight:500}.notes-portal-copy span{color:#dacbff}.notes-portal-copy b{display:inline-block;transition:transform .2s}.notes-portal:hover b{transform:translate(5px,-5px)}.notes-list{margin-top:36px}@media(max-width:700px){.notes-portal{min-height:0;padding:28px;gap:16px;border-radius:14px}.notes-portal-art{min-height:150px}.notes-portal-art i{width:42px;height:110px}.notes-portal-copy{gap:14px}.notes-portal-copy strong{font-size:23px}}</style>
-<link rel="stylesheet" href="assets/css/descent.css?v=bd77c318">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d11"><meta name="description" content="深处花房，一本会开花的个人作品集。用三枝绣花收藏游戏、短片和离线工具。">
+<title>深处花房 · 花间作品集</title>
+<link rel="icon" href="garden/favicon.png"><link rel="preload" as="image" href="garden/portrait.webp"><link rel="stylesheet" href="garden/site.css">
+<script src="garden/site.js" defer></script><script src="garden/embroidery.js" defer></script><script src="garden/chapters.js" defer></script>
 </head>
-<body class="home-page">
-
-<div class="veil" aria-hidden="true"></div>
-
-<!-- the room: a corridor of points the camera walks as you scroll -->
-<canvas id="spaceCanvas" class="space-canvas" aria-hidden="true"></canvas>
-
-<!-- the mark: a twelve-ray star with one ray missing, and the piece that left -->
-<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
-  <defs>
-    <symbol id="mark" viewBox="0 0 64 64">
-      <g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round">
-        <line x1="32" y1="6" x2="32" y2="24"/>
-        <line x1="32" y1="6" x2="32" y2="24" transform="rotate(60 32 32)"/>
-        <line x1="32" y1="6" x2="32" y2="24" transform="rotate(120 32 32)"/>
-        <line x1="32" y1="6" x2="32" y2="24" transform="rotate(180 32 32)"/>
-        <line x1="32" y1="6" x2="32" y2="24" transform="rotate(240 32 32)"/>
-        <line x1="32" y1="6" x2="32" y2="24" transform="rotate(300 32 32)"/>
-        <line x1="32" y1="15" x2="32" y2="24" transform="rotate(30 32 32)"/>
-        <line x1="32" y1="15" x2="32" y2="24" transform="rotate(150 32 32)"/>
-        <line x1="32" y1="15" x2="32" y2="24" transform="rotate(210 32 32)"/>
-        <line x1="32" y1="15" x2="32" y2="24" transform="rotate(270 32 32)"/>
-        <line x1="32" y1="15" x2="32" y2="24" transform="rotate(330 32 32)"/>
-      </g>
-      <circle cx="53" cy="32" r="2.9" fill="currentColor"/>
-    </symbol>
-    <symbol id="markSmall" viewBox="0 0 64 64">
-      <g fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round">
-        <line x1="32" y1="12" x2="32" y2="24"/>
-        <line x1="32" y1="12" x2="32" y2="24" transform="rotate(60 32 32)"/>
-        <line x1="32" y1="12" x2="32" y2="24" transform="rotate(120 32 32)"/>
-        <line x1="32" y1="12" x2="32" y2="24" transform="rotate(180 32 32)"/>
-        <line x1="32" y1="12" x2="32" y2="24" transform="rotate(240 32 32)"/>
-        <line x1="32" y1="12" x2="32" y2="24" transform="rotate(300 32 32)"/>
-      </g>
-      <circle cx="52" cy="32" r="3.6" fill="currentColor"/>
-    </symbol>
-  </defs>
-</svg>
-
-<div class="hero-pin">
-<div class="hero" id="hero" data-cam="0">
-  <div class="dock-wrap">
-    <nav class="dock par-dock" style="--pd:5" data-spec aria-label="主导航">
-      <a class="dock-item dock-mark" data-dock data-spec href="index.html" style="--d:120ms" aria-label="回到首页">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#markSmall"/></svg>
-      </a>
-      <a class="dock-item is-active" data-dock data-spec href="index.html" style="--d:180ms">
-        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.4 7.2 8 2.6l5.6 4.6"/><path d="M4 7.6v6h8v-6"/></svg></span>
-        <span data-c="nav.home">首页</span>
-      </a>
-      <a class="dock-item" data-dock data-spec href="works.html" style="--d:230ms">
-        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2.4" y="2.4" width="4.9" height="4.9" rx="1.1"/><rect x="8.7" y="2.4" width="4.9" height="4.9" rx="1.1"/><rect x="2.4" y="8.7" width="4.9" height="4.9" rx="1.1"/><rect x="8.7" y="8.7" width="4.9" height="4.9" rx="1.1"/></svg></span>
-        <span data-c="nav.works">作品</span>
-      </a>
-      <a class="dock-item" data-dock data-spec href="notes.html" style="--d:280ms">
-        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.6h5.4L12.4 5.6v7.8H4z"/><path d="M9.3 2.6v3h3"/><path d="M6 8.4h4M6 10.8h2.6"/></svg></span>
-        <span data-c="nav.notes">笔记</span>
-      </a>
-      <a class="dock-item" data-dock data-spec href="about.html" style="--d:330ms">
-        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.4" r="2.6"/><path d="M3.2 13.4c.6-2.6 2.5-4 4.8-4s4.2 1.4 4.8 4"/></svg></span>
-        <span data-c="nav.about">关于</span>
-      </a>
-      <a class="dock-item dock-item--enter" data-dock data-spec href="#closing" style="--d:380ms">
-        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6.6 2.6h5.1a1 1 0 0 1 1 1v8.8a1 1 0 0 1-1 1H6.6"/><path d="M2.6 8h6.4"/><path d="m7 5.7 2.3 2.3L7 10.3"/></svg></span>
-        <span data-c="nav.enter">联系</span>
-      </a>
-    </nav>
-  </div>
-
-  <div class="stage" id="stage">
-
-    <div class="guides fade" style="--d:900ms" aria-hidden="true">
-      <i style="left:calc(405 * var(--u))"></i>
-      <i style="left:calc(748 * var(--u))"></i>
-      <i style="left:calc(1091 * var(--u))"></i>
-    </div>
-
-    <!-- the wordmark is not type: it is a grid of dots sampled from the
-         letterforms and blown through by a travelling squall -->
-    <div class="ghost-word fade" style="--d:1150ms" aria-hidden="true">
-      <canvas id="wordCanvas"></canvas>
-      <span class="ghost-text" data-c="site.wordmark" hidden>Profunfis</span>
-    </div>
-
-    <div class="mark-wrap" style="--pd:12; --pr:1.6" aria-hidden="true">
-      <canvas id="markCanvas"></canvas>
-    </div>
-
-    <p class="eyebrow fade" style="--d:200ms" data-c="hero.eyebrow">正在做的东西</p>
-
-    <h1 class="headline" style="--pd:18; --pr:1.2">
-      <span><i class="rise" style="--d:260ms" data-c="hero.headline.0">往下挖，</i></span>
-      <span><i class="rise" style="--d:360ms" data-c="hero.headline.1">别急着浮上来。</i></span>
-    </h1>
-
-    <p class="lede mask" style="--d:480ms; --pd:14; --pr:1" data-c="hero.lede">我做界面，也写小工具，关心它们看起来如何、用起来是否顺手。这里记录一些尝试，以及做完之后留下的想法。</p>
-
-    <a class="cta" href="works.html" style="--pd:15; --pr:1.4" data-liquid>
-      <canvas aria-hidden="true"></canvas>
-      <span class="cta-lbl" data-c="hero.cta">看看作品</span>
-      <svg class="cta-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></svg>
-    </a>
-
-
-    <a class="scroll mask" style="--d:1040ms; --pd:9" href="#works"><span data-c="hero.scroll">往下</span><span class="track"></span></a>
-
-  </div>
-  <canvas id="horizonCanvas" aria-hidden="true"></canvas>
-  <div class="gallery-band" id="galleryBand" data-cam="1"><canvas id="galleryCanvas" aria-hidden="true"></canvas><p class="gallery-hint" aria-hidden="true" data-c="gallery.hint">拖着转一下</p></div>
-</div>
-</div>
-
+<body>
+<a class="skip" href="#works">跳到作品</a>
+<header class="mast">
+<a class="brand" href="#home"><span class="brand-flower" aria-hidden="true">✳</span>深处花房</a>
+<nav aria-label="主导航"><a href="#works">作品花谱</a><a href="#studio">刺绣间</a><a href="#about">关于我</a></nav>
+</header>
 <main>
-
-
-
-  <section class="section" id="works" data-cam="2">
-    <div class="wrap">
-      <div class="sec-head">
-        <div>
-          <p class="label" data-c="works.label">作品</p>
-          <h2 data-c="works.title">作品</h2>
-          <p class="lead" data-c="works.lead">一些关于动效、排版和配色的尝试。</p>
-        </div>
-        <a class="sec-more" href="works.html" data-c="works.more">全部作品</a>
-      </div>
-      <div class="works-grid" data-c-list="works.items" data-tpl="tpl-work"><p class="content-fallback">内容暂时无法显示，请刷新页面再试。</p></div>
-    </div>
-  </section>
-
-  <section class="section section--dark" id="notes" data-cam="3">
-    <div class="wrap">
-      <div class="sec-head">
-        <div>
-          <p class="label" data-c="notes.label">笔记</p>
-          <h2 data-c="notes.title">想到就写</h2>
-          <p class="lead" data-c="notes.lead" style="color:var(--ink-soft)">不写成教程。只记做完之后才明白的那一两件事。</p>
-        </div>
-        <a class="sec-more" href="notes.html" data-c="notes.more" style="color:var(--rice);border-color:rgba(247,244,239,.28)">全部笔记</a>
-      </div>
-      <a class="notes-portal" href="notes.html"><span class="notes-portal-art" aria-hidden="true"><i></i><i></i><i></i></span><span class="notes-portal-copy"><small>THE NOTEBOOK / 笔记</small><strong>翻开那些<br>留下来的想法。</strong><span>走进书架 <b aria-hidden="true">↗</b></span></span></a>
-      <div class="notes-list" data-c-list="notes.items" data-tpl="tpl-note" data-limit="4"><p class="content-fallback">笔记暂时无法显示，请刷新页面再试。</p></div>
-    </div>
-  </section>
-
-  <section class="section closing" id="closing" data-cam="4">
-    <div class="wrap closing-grid">
-      <div class="closing-copy">
-        <h2 data-c="closing.title">想聊点什么，写封信给我。</h2>
-        <p data-c="closing.text">说什么都行，我回得慢。</p>
-        <a class="cta" href="about.html" data-c-href="mailto:site.email" data-liquid style="color:var(--rice)">
-          <canvas aria-hidden="true"></canvas>
-          <span class="cta-lbl" data-c="closing.cta">写信</span>
-          <svg class="cta-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></svg>
-        </a>
-        <p class="mail-hint" hidden>
-          <span data-c="closing.copy_note">邮箱已经复制好了。</span>
-          <a class="mail-hint-open" href="about.html" data-c-href="mailto:site.email">用邮件客户端打开</a>
-        </p>
-      </div>
-
-      <!-- the mark, written in type. One click turns it into the word. -->
-      <figure class="morph" id="morph" role="button" tabindex="0" aria-pressed="false" aria-label="点一下，把标志变成一句话">
-        <canvas id="morphCanvas" aria-hidden="true"></canvas>
-        <span class="morph-word" data-c="closing.morph.word" hidden>Hi</span>
-        <figcaption class="morph-hint" data-c="closing.morph.hint">点一下</figcaption>
-      </figure>
-    </div>
-  </section>
-
+<section id="home" class="hero" aria-labelledby="hero-title">
+<div class="portrait-frame" aria-hidden="true"><img class="portrait" src="garden/portrait.webp" width="1536" height="1024" alt="" fetchpriority="high"><span class="blink"><img src="garden/blink-strip.webp" width="640" height="2940" alt=""></span></div>
+<div class="hero-shade"></div>
+<div class="hero-copy"><p class="eyebrow"><span></span>个人创作手记</p>
+<h1 id="hero-title">花间<br><em>作品集</em><b>。</b></h1>
+<p class="hero-lead">我用代码做游戏、拍短片，也做手边的小工具。<br class="desk">这里，每件作品都开成一朵花。</p>
+<a class="hero-link" href="#works">翻开作品花谱 <span aria-hidden="true">↓</span></a>
+</div><a class="hero-foot" href="#works"><i></i> 向下翻阅</a>
+<div class="hero-stamp" aria-hidden="true">花<br>房</div>
+</section>
+<section id="works" class="paper" aria-labelledby="works-title">
+<div class="section-heading"><div><p class="eyebrow"><span></span>第一章 · 作品</p><h2 id="works-title">作品花谱<span>。</span></h2></div><p>选一枝花，走进一件作品。</p></div>
+<div class="plates">
+<a class="plate iris" href="#iris"><div class="specimen"><img src="garden/iris.webp" alt="紫色鸢尾刺绣" width="495" height="958" decoding="async"></div>
+<div class="plate-caption"><small>鸢尾 · 回合制游戏</small><h3>失名王座</h3><span class="plate-link">看作品 <b>↗</b></span></div></a>
+<a class="plate poppy" href="#poppy"><div class="specimen"><img src="garden/poppy.webp" alt="朱红虞美人刺绣" width="517" height="953" decoding="async"></div>
+<div class="plate-caption"><small>虞美人 · 代码短片</small><h3>第三声铃<span>·</span>幕后</h3><span class="plate-link">看作品 <b>↗</b></span></div></a>
+<a class="plate magnolia" href="#magnolia"><div class="specimen"><img src="garden/magnolia.webp" alt="白玉兰刺绣" width="530" height="938" decoding="async"></div>
+<div class="plate-caption"><small>白玉兰 · 桌面工具</small><h3>离线密匣</h3><span class="plate-link">看作品 <b>↗</b></span></div></a>
+</div>
+</section>
+<div class="chapter-loom"><div class="loom-window"><section id="studio" class="studio" aria-labelledby="studio-title">
+<div class="hoop"><div class="sewing"><canvas width="740" height="760" role="img" aria-label="银针在底稿上依次绣出茎叶、绯红花瓣和金色花蕊"></canvas></div></div>
+<div class="studio-copy"><p class="eyebrow"><span></span>第二章 · 刺绣间</p><h2 id="studio-title">一针一线，<br><em>一朵花。</em></h2>
+<p>这枝虞美人属于《第三声铃·幕后》。我把它从舞台的暗红色里取出来，留下花茎、花瓣和一圈金色花蕊。</p>
+<div class="sewing-steps" aria-hidden="true"><span>勾线</span><i></i><span>铺色</span><i></i><span>收针</span></div>
+<button id="sew-control" type="button">暂停刺绣</button><a class="to-sampler" href="#sampler">展开绣样 →</a></div>
+</section>
+<section id="sampler" class="sampler-page paper" aria-labelledby="sampler-title"><div class="sample-heading"><div><p class="eyebrow"><span></span>第三章 · 绣样</p><h2 id="sampler-title">一卷花样<span>。</span></h2></div><div class="reel-buttons"><button class="reel-prev" aria-label="向前翻绣样">←</button><button class="reel-next" aria-label="向后翻绣样">→</button></div></div><div class="sampler-band"><div class="sample-reel" aria-label="可横向翻阅的绣样"><a href="#iris" class="sample"><img loading="lazy" src="garden/iris.webp" alt=""><span>鸢尾</span><small>折刃的轮廓</small></a><a href="#poppy" class="sample"><img loading="lazy" src="garden/poppy.webp" alt=""><span>虞美人</span><small>剧场的暗红</small></a><a href="#magnolia" class="sample"><img loading="lazy" src="garden/magnolia.webp" alt=""><span>玉兰</span><small>收起一封信</small></a><a href="#iris" class="sample"><img loading="lazy" src="garden/iris-detail.webp" alt=""><span>剑形叶</span><small>鸢尾 · 针脚局部</small></a><a href="#poppy" class="sample"><img loading="lazy" src="garden/poppy-detail.webp" alt=""><span>薄花瓣</span><small>虞美人 · 针脚局部</small></a><a href="#magnolia" class="sample"><img loading="lazy" src="garden/magnolia-detail.webp" alt=""><span>合抱的花冠</span><small>玉兰 · 针脚局部</small></a></div></div></section></div></div>
+<section id="about" class="about paper" aria-labelledby="about-title"><p class="eyebrow"><span></span>终章 · 花房主人</p>
+<div class="about-grid"><h2 id="about-title">关于我<span>。</span></h2><div><p class="about-intro">我喜欢把一个念头，<br>做到能玩、能看、能用。</p><p>在游戏里，我琢磨一次招架该停多久。在短片里，我安排第三声铃什么时候响。做工具时，我关心的是，断开网络之后，手里的事情还能不能做完。</p>
+<div class="contact"><a href="https://github.com/pr0fundis" target="_blank" rel="noopener">我的代码主页 ↗</a><a href="mailto:lililililili68688@gmail.com">写封信 ↗</a></div></div></div>
+<footer><a href="#home">深处花房</a><a href="#home">回到开头 ↑</a></footer></section>
 </main>
-
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer-top">
-      <div class="brandline">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#markSmall"/></svg>
-        <span class="wm" data-c="site.wordmark">Profunfis</span>
-      </div>
-      <nav aria-label="页脚导航">
-        <a href="index.html" data-c="nav.home">首页</a>
-        <a href="works.html" data-c="nav.works">作品</a>
-        <a href="notes.html" data-c="nav.notes">笔记</a>
-        <a href="about.html" data-c="nav.about">关于</a>
-        <a href="https://github.com/pr0fundis" data-c-href="site.github" target="_blank" rel="noopener">GitHub</a>
-        <a href="about.html" data-c-href="mailto:site.email" data-c="site.email">邮箱</a>
-      </nav>
-    </div>
-    <div class="footer-bottom">
-      <span data-c="footer.note">手写，没有构建步骤。</span>
-    </div>
-  </div>
-</footer>
-
-<template id="tpl-work">
-  <article class="work">
-    <a class="work-link" href="#">
-      <figure class="portal">
-        <span class="portal-media"><img alt="" loading="lazy" decoding="async"></span>
-        <canvas class="pixel-reveal" aria-hidden="true"></canvas>
-        <span class="knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg></span>
-      </figure>
-      <div class="work-meta">
-        <p class="label" data-c="label"></p>
-        <h3 data-c="title"></h3>
-        <p class="desc" data-c="desc"></p>
-      </div>
-    </a>
-  </article>
-</template>
-
-<template id="tpl-note">
-  <a class="note-row" href="#">
-    <time data-c="date"></time>
-    <span class="note-main">
-      <span class="t" data-c="title"></span>
-      <span class="d" data-c="excerpt"></span>
-    </span>
-    <span class="a" aria-hidden="true">↗</span>
-  </a>
-</template>
-
-<script src="assets/js/content.js?v=bd77c318" defer></script>
-<script src="assets/js/nav.js" defer></script>
-<script src="assets/js/chrome.js" defer></script>
-<script src="assets/js/mark.js" defer></script>
-<script src="assets/js/wordmark.js" defer></script>
-<script src="assets/js/liquid.js" defer></script>
-<script src="assets/js/descent.js?v=bd77c318" defer></script>
-<script src="assets/js/gallery.js" defer></script>
-<script src="assets/js/morph.js" defer></script>
-<script src="assets/js/flow.js?v=bd77c318" defer></script>
-<script src="assets/js/space.js" defer></script>
-</body>
-</html>
+<dialog id="project" aria-labelledby="project-title"><div class="project-nav"><span>深处花房 / 作品花谱</span><button type="button" class="close">合上作品 <b>×</b></button></div>
+<div class="project-intro"><div class="flower-field"><button class="plant-button" aria-label="在画布中央种花"></button><div class="marks" aria-hidden="true"></div><img class="project-flower" alt="" draggable="false"><span class="plant-hint">轻点画布种花</span></div>
+<div class="project-copy"><p class="eyebrow"><span></span><span id="project-type"></span></p><h2 id="project-title"></h2><p class="project-description"></p><dl class="project-facts"></dl>
+<div class="project-actions"><button class="evidence-jump" type="button"></button><button class="next-project" type="button">下一件作品 →</button></div></div></div>
+<section class="evidence" tabindex="-1"><p class="eyebrow"><span></span>作品内页</p><h3></h3><div class="evidence-content"></div></section>
+</dialog>
+</body></html>

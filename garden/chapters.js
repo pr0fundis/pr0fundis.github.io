@@ -4,6 +4,9 @@
   const loom = document.querySelector('.chapter-loom');
   const studio = document.querySelector('#studio');
   const sampler = document.querySelector('#sampler');
+  const home = document.querySelector('#home');
+  const works = document.querySelector('#works');
+  const about = document.querySelector('#about');
   const reel = document.querySelector('.sample-reel');
   const prev = document.querySelector('.reel-prev'), next = document.querySelector('.reel-next');
   const loomWindow = loom.querySelector('.loom-window');
@@ -49,14 +52,36 @@
   window.addEventListener('pointerup',release);reel.addEventListener('pointercancel',release);
   reel.addEventListener('click',e=>{if(dragged){e.preventDefault();dragged=false;}},true);
   let queued=false;
+  function entry(top, height) {
+    return Math.max(0, Math.min(1, (height-top)/(height*.86)));
+  }
+  function setProgress(element, name, progress) {
+    const value=progress.toFixed(4);
+    if (element.style.getPropertyValue(name)!==value) element.style.setProperty(name,value);
+  }
   function paint(){
     queued=false;
+    const box=loom.getBoundingClientRect();
+    if(!reduce.matches){
+      const height=document.documentElement.clientHeight;
+      const cover=entry(works.getBoundingClientRect().top,height);
+      const studioEntry=entry(box.top,height);
+      const end=entry(about.getBoundingClientRect().top,height);
+      setProgress(home,'--cover-turn',cover);
+      setProgress(works,'--fringe-stretch',Math.sin(Math.PI*cover));
+      setProgress(loom,'--paper-fold',Math.sin(Math.PI*studioEntry));
+      setProgress(studio,'--entry',studioEntry);
+      setProgress(loom,'--roll-fold',Math.sin(Math.PI*end));
+      setProgress(about,'--entry',end);
+      if(!pinned()) setProgress(sampler,'--entry',entry(sampler.getBoundingClientRect().top,height));
+    }
     if(!pinned()){
       studio.style.transform='';sampler.style.transform='';studio.inert=false;sampler.inert=false;return;
     }
-    const box=loom.getBoundingClientRect();
     const reveal = loomWindow.offsetHeight;
     const t=Math.max(0,Math.min(1,-box.top/reveal));
+    setProgress(loomWindow,'--curtain-travel',t);
+    setProgress(loomWindow,'--curtain-fold',Math.sin(Math.PI*t));
     studio.style.transform='translateX('+(-t*100)+'%)';
     sampler.style.transform='translateX('+((1-t)*100)+'%)';
     studio.inert=t>.53;sampler.inert=t<.47;
@@ -86,7 +111,6 @@
   document.querySelectorAll('a[href="#studio"],a[href="#sampler"]').forEach(link=>link.addEventListener('click',e=>{
     if(layout.matches&&!reduce.matches){e.preventDefault();history.pushState(null,'',link.hash);alignChapter(link.hash.slice(1),'smooth');}
   }));
-  const works=document.querySelector('#works');
   new IntersectionObserver(([entry])=>works.classList.toggle('on-shelf',entry.isIntersecting),{threshold:.12}).observe(works);
   new IntersectionObserver(([e])=>studio.classList.toggle('at-loom',e.isIntersecting),{threshold:.26}).observe(studio);
   measure();paint();

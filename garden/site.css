@@ -57,9 +57,8 @@
   .sample-reel{scroll-snap-type:none;scrollbar-width:none}
   .sample-reel::-webkit-scrollbar{display:none}
   .sampler-band::before,.sampler-band::after{background-position-x:var(--seam-offset,0px)}
-  .chapter-loom::after{content:"";position:absolute;bottom:0;left:0;right:0;height:18px;pointer-events:none;background:repeating-linear-gradient(90deg,#943b4b 0 3px,transparent 3px 7px) 0 52% / auto 2px repeat-x,linear-gradient(#c7b8a3,#f8f0de 29%,#e3d2bc 63%,#938374 89%,#4b3a35);box-shadow:0 5px 12px #180f1a66}
   .loom-window>section{position:absolute;inset:0;height:100%;min-height:0}
-  .studio{z-index:1}.studio::after{content:"";position:absolute;inset:0 0 0 auto;width:5%;pointer-events:none;background:linear-gradient(90deg,transparent,#0005 27%,#ffffff0f 54%,#0006 85%,transparent)}
+  .studio{z-index:1}
   .sampler-page{transform:translateX(100%)}
 }
 @media(max-width:780px){
@@ -76,3 +75,50 @@
   @keyframes uncover-thread{from{clip-path:inset(0 83% 0 0);opacity:.3}to{clip-path:inset(0);opacity:1}}
 }
 @media(max-width:550px){.studio h2 br{display:initial}.studio-copy h2{line-height:1.14}}
+
+/* Each edge belongs to its sheet, so it retracts along the same path on the way back. */
+@media(prefers-reduced-motion:no-preference){
+  #home .hero-copy{
+    translate:0 calc(-34px * var(--cover-turn,0));
+    opacity:calc(1 - .86 * var(--cover-turn,0));
+  }
+  #works::after{
+    transform-origin:top;
+    transform:scaleY(calc(1 + .78 * var(--fringe-stretch,0)));
+    background-image:url("selvedge.webp"),linear-gradient(#38282c3b,transparent 64%);
+  }
+  .chapter-loom::before{
+    content:"";position:absolute;z-index:2;inset:-1px 0 auto;height:clamp(42px,11svh,115px);
+    pointer-events:none;transform-origin:left top;transform:scaleY(var(--paper-fold,0));
+    clip-path:polygon(0 0,100% 0,100% 3%,70% 15%,37% 54%,18% 71%,0 100%);
+    background:linear-gradient(175deg,#f7edde 6%,#dfd2bc 35%,#c2ac91 50%,#f2e5ce 58%,#8b786b 72%,#493c3c 97%);
+  }
+  .studio-copy{translate:calc(30px * (1 - var(--entry,1))) 0}
+  .chapter-loom::after{
+    content:"";position:absolute;z-index:2;bottom:-1px;left:0;right:0;height:clamp(24px,5svh,58px);
+    pointer-events:none;transform-origin:50% 100%;transform:scaleY(calc(.36 + .64 * var(--roll-fold,0)));
+    background:repeating-linear-gradient(90deg,#97394c 0 4px,transparent 4px 8px) 0 48% / auto 2px repeat-x,
+      linear-gradient(#cabaa6 0%,#fcf2dd 20%,#f2e3cd 45%,#d4bfa7 66%,#9c8778 86%,#65534e 96%,#2f232b);
+    box-shadow:0 7px 14px #110b153f;
+  }
+  .about-grid{translate:0 calc(-46px * (1 - var(--entry,1)))}
+}
+@media(min-width:800px) and (min-height:530px) and (prefers-reduced-motion:no-preference){
+  .loom-window::after{
+    content:"";pointer-events:none;position:absolute;z-index:2;top:0;bottom:0;
+    left:calc(100% * (1 - var(--curtain-travel,0)));width:clamp(65px,12vw,210px);
+    transform-origin:82% 50%;transform:translateX(-82%) scaleX(calc(.4 + .6 * var(--curtain-fold,0)));
+    opacity:var(--curtain-fold,0);
+    background:linear-gradient(90deg,transparent,#110d1295 13%,#41303de3 28%,#110e13 39%,#30232e 48%,#110c12 58%,#59434c 70%,#20151e 82%,#48333c 87%,#0e0a0fe8 93%,#2013182e);
+    clip-path:polygon(0 0,94% 0,98% 10%,94% 20%,98% 31%,93% 45%,99% 58%,94% 76%,100% 91%,97% 100%,0 100%);
+  }
+}
+@media(max-width:799px) and (prefers-reduced-motion:no-preference),(max-height:529px) and (prefers-reduced-motion:no-preference){
+  .sampler-page::after{
+    content:"";pointer-events:none;position:absolute;inset:-1px 0 auto;height:clamp(28px,7vh,64px);
+    background:linear-gradient(177deg,#171217 12%,#4e3645 46%,#221923 62%,#a2897b 79%,#e8d8c2);
+    clip-path:polygon(0 0,100% 0,100% 12%,88% 28%,67% 38%,49% 70%,22% 61%,0 100%);
+    transform-origin:top;transform:scaleY(calc(1 - var(--entry,1)));
+  }
+  .sample-heading{translate:calc(28px * (1 - var(--entry,1))) 0}
+}

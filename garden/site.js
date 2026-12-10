@@ -54,18 +54,47 @@
   function keepGarden(){
     if(!active)return;
     clip?.pause();clip=null;
-    while(marks.firstChild)fragments[active].append(marks.firstChild);
+    for(const ring of marks.querySelectorAll('.ripple'))ring.remove();
+    for(const cluster of marks.children)cluster.classList.add('rooted');
+    fragments[active].append(...marks.children);
+  }
+  let exitAnimation=null, retiringPage=null;
+  const evidence=$('.evidence');
+  function snapshotPage(previous, next){
+    if(motion.matches)return;
+    const ghost=document.createElement('div');
+    ghost.className='folio-leaves';ghost.inert=true;ghost.setAttribute('aria-hidden','true');
+    ghost.dataset.turn=next;ghost.style.setProperty('--scene',items[previous].dark);
+    ghost.style.setProperty('--accent',items[previous].accent);
+    const split=next==='poppy';
+    const source=$('.project-intro');
+    for(let i=0;i<(split?2:1);i++){
+      const leaf=document.createElement('div');leaf.className='folio-leaf';
+      const print=source.cloneNode(true);
+      for(const el of print.querySelectorAll('[id]'))el.removeAttribute('id');
+      leaf.append(print);ghost.append(leaf);
+    }
+    dialog.append(ghost);retiringPage=ghost;
+    ghost.lastElementChild.addEventListener('animationend',e=>{
+      if(e.target!==ghost.lastElementChild)return;
+      ghost.remove();if(retiringPage===ghost)retiringPage=null;
+    });
+  }
+  function endTurn(){
+    retiringPage?.remove();retiringPage=null;
+    for(const el of [dialog,$('.project-flower'),$('.project-copy')])
+      for(const animation of el.getAnimations())animation.cancel();
   }
   function route(){
     const id=location.hash.slice(1),item=items[id];
-    if(!item){
-      if(dialog.open){keepGarden();dialog.close();active=null;document.title='深处花房 · 花间作品集';trigger?.focus({preventScroll:true});}
-      return;
-    }
+    if(!item){if(dialog.open)leaveProject(false);return;}
+    if(exitAnimation){const interrupted=exitAnimation;exitAnimation=null;interrupted.cancel();}
     if(active===id&&dialog.open)return;
+    endTurn();
     const switching=dialog.open;
-    const previous=active;
-    if(switching)keepGarden();else if(!trigger)trigger=document.querySelector('.plate[href="#'+id+'"]');
+    if(switching){snapshotPage(active,id);keepGarden();}
+    else if(!trigger)trigger=document.querySelector('.plate[href="#'+id+'"]');
+    dialog.dataset.flower=id;
     active=id;marks.append(fragments[id]);dialog.style.setProperty('--accent',item.accent);dialog.style.setProperty('--scene',item.dark);
     $('#project-type').textContent=item.type;$('#project-title').textContent=item.title;$('.project-description').textContent=item.description;
     $('.project-flower').src='garden/'+id+'.webp';$('.plant-hint').hidden=marks.childElementCount>0;
@@ -75,21 +104,22 @@
     dialog.scrollTo({top:0,behavior:'instant'});$('.close').focus({preventScroll:true});
     if(!motion.matches){
       const start=origin?.x??innerWidth/2;
-      const fromRight=start>innerWidth*.58;
-      if(!switching)dialog.animate(inkFrames(start,origin?.y??innerHeight/2),{duration:620,easing:'cubic-bezier(.22,.68,.28,1)'});
-      else {
-        const veil=document.createElement('div');veil.className='page-turn';veil.style.background=items[previous].dark;
-        dialog.append(veil);const turn=veil.animate(wipeFrames(!fromRight).reverse(),{duration:430,easing:'ease-in-out'});
-        turn.finished.then(()=>veil.remove(),()=>veil.remove());
-      }
+      if(!switching)dialog.animate(inkFrames(start,origin?.y??innerHeight/2),{duration:590,easing:'cubic-bezier(.22,.68,.28,1)'});
       const art=$('.project-flower'),dest=art.getBoundingClientRect();
       const src=trigger?.querySelector('img')?.getBoundingClientRect();
-      const shift=!switching&&src?src.left+src.width/2-dest.left-dest.width/2:42;
-      art.animate([{transform:'translateX('+shift+'px) scale(.72)',opacity:.68},{transform:'none',opacity:1}],{duration:720,easing:'cubic-bezier(.18,.74,.25,1)'});
+      let opening='translateY(18px) scale(.91)';
+      if(!switching&&src&&dest.width&&src.width){
+        const dx=src.left+src.width/2-dest.left-dest.width/2;
+        const dy=src.top+src.height/2-dest.top-dest.height/2;
+        const ratio=Math.max(.22,Math.min(1,src.height/dest.height));
+        opening='translate('+dx+'px,'+dy+'px) scale('+ratio+')';
+      }
+      art.animate([{transform:opening,opacity:.62},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.18,.74,.25,1)'});
       $('.project-copy').animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:440,delay:170,fill:'backwards'});
     }
     origin=null;
     document.title=item.title+' · 深处花房';
+    stageEvidence();
   }
   function inkFrames(x,y){
     const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.15;
@@ -102,34 +132,50 @@
       return {clipPath:'polygon('+points.join(',')+')'};
     });
   }
-  function wipeFrames(right){
-    return [-16,116].map(edge=>{
-      const outline=['0% 0%'];
-      for(let i=0;i<=42;i++){
-        const t=i/42;
-        const x=edge+8*Math.sin(t*Math.PI)+2.8*Math.sin(i*1.41)+1.8*Math.cos(i*3.7);
-        outline.push((right?100-x:x)+'% '+(t*100)+'%');
-      }
-      outline[0]=(right?'100':'0')+'% 0%';outline.push((right?'100':'0')+'% 100%');
-      return {clipPath:'polygon('+outline.join(',')+')'};
-    });
-  }
-  let closing=false;
-  async function closeProject(){
-    if(!dialog.open||closing)return;
-    closing=true;
-    const id=active, fromSampler=!!trigger?.closest('.sample-reel');
-    if(!motion.matches)await dialog.animate(wipeFrames(false).reverse(),{duration:300,easing:'ease-in'}).finished.catch(()=>{});
-    if(active===id&&dialog.open){
-      history.replaceState(null,'',fromSampler?'#sampler':'#works');route();
-      if(!fromSampler)$('#works').scrollIntoView({behavior:'instant'});
-      trigger=null;
+  async function leaveProject(explicit){
+    if(!dialog.open||exitAnimation)return;
+    endTurn();
+    const page=active,fromSampler=!!trigger?.closest('.sample-reel');
+    const destination=fromSampler?'sampler':'works';
+    if(explicit && !fromSampler){
+      const r=trigger?.getBoundingClientRect();
+      if(!r || r.bottom<0 || r.top>innerHeight)$('#works').scrollIntoView({behavior:'instant'});
     }
-    closing=false;
+    const r=trigger?.querySelector('img')?.getBoundingClientRect();
+    const x=r?Math.max(0,Math.min(innerWidth,r.left+r.width/2)):innerWidth/2;
+    const y=r?Math.max(0,Math.min(innerHeight,r.top+r.height/2)):innerHeight/2;
+    if(!motion.matches){
+      const anim=dialog.animate(inkFrames(x,y).reverse(),{duration:320,easing:'cubic-bezier(.45,0,.7,.25)',fill:'forwards'});
+      exitAnimation=anim;
+      await anim.finished.catch(()=>{});
+      if(exitAnimation!==anim)return;
+      exitAnimation=null;anim.cancel();
+    }
+    if(active!==page)return;
+    if(explicit)history.replaceState(null,'','#'+destination);
+    keepGarden();dialog.close();active=null;document.title='深处花房 · 花间作品集';
+    if(explicit||location.hash==='#'+destination)trigger?.focus({preventScroll:true});
+    trigger=null;
   }
-  $('.close').onclick=closeProject;dialog.addEventListener('cancel',e=>{e.preventDefault();closeProject();});
+  $('.close').onclick=()=>leaveProject(true);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();leaveProject(true);});
   $('.next-project').onclick=()=>go(names[(names.indexOf(active)+1)%names.length]);
-  $('.evidence-jump').onclick=()=>{$('.evidence').scrollIntoView({behavior:motion.matches?'instant':'smooth'});$('.evidence').focus({preventScroll:true});};
+  $('.evidence-jump').onclick=()=>{
+    evidence.scrollIntoView({behavior:motion.matches?'instant':'smooth'});
+    evidence.focus({preventScroll:true});
+  };
+  let proofFrame=0;
+  function stageEvidence(){
+    proofFrame=0;
+    if(!dialog.open||motion.matches){evidence.style.removeProperty('--unread');return;}
+    const h=dialog.clientHeight, top=evidence.getBoundingClientRect().top;
+    const progress=Math.min(1,Math.max(0,(h-top)/Math.max(1,h*.56)));
+    evidence.style.setProperty('--unread',(1-progress).toFixed(3));
+  }
+  function queueProof(){if(!proofFrame)proofFrame=requestAnimationFrame(stageEvidence);}
+  dialog.addEventListener('scroll',queueProof,{passive:true});
+  window.addEventListener('resize',queueProof);
+  motion.addEventListener('change',()=>{retiringPage?.remove();retiringPage=null;queueProof();});
   const stopClip=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)clip?.pause();});stopClip.observe($('.evidence'));
   function plant(x,y){
     const r=field.getBoundingClientRect(),u=(x-r.left)/r.width*100,v=(y-r.top)/r.height*100;

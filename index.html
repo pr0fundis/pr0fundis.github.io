@@ -4,10 +4,17 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100d11"><meta name="description" content="深处花房，一本会开花的个人作品集。用三枝绣花收藏游戏、短片和离线工具。">
 <title>深处花房 · 花间作品集</title>
-<link rel="icon" href="garden/favicon.png"><link rel="preload" as="image" href="garden/portrait.webp"><link rel="stylesheet" href="garden/site.css">
-<script src="garden/site.js" defer></script><script src="garden/embroidery.js" defer></script><script src="garden/chapters.js" defer></script>
+<link rel="icon" href="garden/favicon.png"><link rel="preload" as="image" href="garden/portrait.webp"><link rel="stylesheet" href="garden/site.css?v=2">
+<script src="garden/gaze.js" defer></script><script src="garden/site.js?v=2" defer></script><script src="garden/embroidery.js" defer></script><script src="garden/chapters.js?v=2" defer></script>
 </head>
 <body>
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;pointer-events:none" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="portrait-gaze" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage id="gaze-field" x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none"/>
+    <feComponentTransfer result="direction"><feFuncR id="gaze-x" type="linear" slope="0" intercept=".5"/><feFuncG id="gaze-y" type="linear" slope="0" intercept=".5"/></feComponentTransfer>
+    <feDisplacementMap id="eye-displacement" in="SourceGraphic" in2="direction" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+  </filter></defs>
+</svg>
 <a class="skip" href="#works">跳到作品</a>
 <header class="mast">
 <a class="brand" href="#home"><span class="brand-flower" aria-hidden="true">✳</span>深处花房</a>

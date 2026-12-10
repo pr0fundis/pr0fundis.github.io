@@ -149,11 +149,13 @@
     const r=field.getBoundingClientRect();plant(e.detail?e.clientX:r.left+r.width*.62,e.detail?e.clientY:r.top+r.height*.5);
   });
   const lid=$('.blink img');let blinkTimer=0,blinkAnimation=null,heroVisible=false;
+  const followBlink=window.attachPortraitGaze?.(document.getElementById('home'),lid);
   function scheduleBlink(delay){
     clearTimeout(blinkTimer);if(!heroVisible||document.hidden||dialog.open||motion.matches||!lid.naturalWidth)return;
     blinkTimer=setTimeout(()=>{
       const sequence=[0,2,5,8,9,9,9,8,6,4,2,0];
       blinkAnimation=lid.animate(sequence.map(n=>({transform:'translateY(-'+n*10+'%)',easing:'steps(1,end)'})),{duration:384});
+      followBlink?.(blinkAnimation);
       scheduleBlink(3400+Math.random()*1700);
     },delay);
   }

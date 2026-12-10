@@ -53,7 +53,11 @@
 .about::before{background:linear-gradient(120deg,#38242b88,transparent 70%)}.about .eyebrow,.about-grid p:not(.about-intro){color:#cbb8af}.about .contact a{color:#eca6a5;border-color:#986e70}.about footer>a:first-child{font-size:clamp(40px,9vw,150px);line-height:1.3;letter-spacing:.07em;color:#b95361}.about footer{border-color:#734f52}
 #project::backdrop{background:transparent}.page-turn{position:fixed;inset:0;z-index:6;pointer-events:none}
 @media(min-width:800px) and (min-height:530px) and (prefers-reduced-motion:no-preference){
-  .chapter-loom{height:200svh}.loom-window{position:sticky;top:0;height:100svh;overflow:hidden}
+  .chapter-loom{height:calc(200svh + var(--reel-travel,0px))}.loom-window{position:sticky;top:0;height:100svh;overflow:clip}
+  .sample-reel{scroll-snap-type:none;scrollbar-width:none}
+  .sample-reel::-webkit-scrollbar{display:none}
+  .sampler-band::before,.sampler-band::after{background-position-x:var(--seam-offset,0px)}
+  .chapter-loom::after{content:"";position:absolute;bottom:0;left:0;right:0;height:18px;pointer-events:none;background:repeating-linear-gradient(90deg,#943b4b 0 3px,transparent 3px 7px) 0 52% / auto 2px repeat-x,linear-gradient(#c7b8a3,#f8f0de 29%,#e3d2bc 63%,#938374 89%,#4b3a35);box-shadow:0 5px 12px #180f1a66}
   .loom-window>section{position:absolute;inset:0;height:100%;min-height:0}
   .studio{z-index:1}.studio::after{content:"";position:absolute;inset:0 0 0 auto;width:5%;pointer-events:none;background:linear-gradient(90deg,transparent,#0005 27%,#ffffff0f 54%,#0006 85%,transparent)}
   .sampler-page{transform:translateX(100%)}

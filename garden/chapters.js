@@ -6,17 +6,32 @@
   const sampler = document.querySelector('#sampler');
   const reel = document.querySelector('.sample-reel');
   const prev = document.querySelector('.reel-prev'), next = document.querySelector('.reel-next');
+  const loomWindow = loom.querySelector('.loom-window');
+  const pinned = () => layout.matches && !reduce.matches;
+  let travel = 0, pageOffset = 0;
+  function samplerStart() {
+    return scrollY + loom.getBoundingClientRect().top + loomWindow.offsetHeight;
+  }
   function reelButtons() {
     prev.disabled = reel.scrollLeft < 2;
     next.disabled = reel.scrollLeft >= reel.scrollWidth - reel.clientWidth - 2;
+    reel.parentElement.style.setProperty('--seam-offset', -reel.scrollLeft+'px');
   }
   function advance(direction) {
     const stride = reel.children[1].offsetLeft - reel.children[0].offsetLeft;
-    reel.scrollBy({left: direction*stride, behavior:reduce.matches?'instant':'smooth'});
+    const left = Math.max(0, Math.min(travel, reel.scrollLeft + direction*stride));
+    if (pinned()) window.scrollTo({top:samplerStart()+left, behavior:'smooth'});
+    else reel.scrollTo({left, behavior:reduce.matches?'instant':'smooth'});
   }
   prev.onclick=()=>advance(-1);next.onclick=()=>advance(1);
-  reel.addEventListener('scroll',reelButtons,{passive:true});
-  new ResizeObserver(reelButtons).observe(reel);
+  reel.addEventListener('scroll',()=>{
+    reelButtons();
+    // Keep the vertical journey aligned after a native horizontal pan, drag or Tab.
+    if (pinned() && !sampler.inert && Math.abs(reel.scrollLeft-pageOffset)>1) {
+      pageOffset = reel.scrollLeft;
+      window.scrollTo({top:samplerStart()+pageOffset, behavior:'instant'});
+    }
+  },{passive:true});
   // A mouse can pull the sampler by its cloth. Native panning handles touch.
   let down=null,dragged=false;
   reel.addEventListener('dragstart',e=>e.preventDefault());
@@ -36,20 +51,31 @@
   let queued=false;
   function paint(){
     queued=false;
-    if(!layout.matches||reduce.matches){
+    if(!pinned()){
       studio.style.transform='';sampler.style.transform='';studio.inert=false;sampler.inert=false;return;
     }
     const box=loom.getBoundingClientRect();
-    const t=Math.max(0,Math.min(1,-box.top/(box.height-loom.firstElementChild.offsetHeight)));
+    const reveal = loomWindow.offsetHeight;
+    const t=Math.max(0,Math.min(1,-box.top/reveal));
     studio.style.transform='translateX('+(-t*100)+'%)';
     sampler.style.transform='translateX('+((1-t)*100)+'%)';
     studio.inert=t>.53;sampler.inert=t<.47;
+    // The first viewport opens the curtain. One more vertical pixel then unrolls
+    // one horizontal pixel, until normal document scrolling reveals the next chapter.
+    pageOffset=Math.max(0,Math.min(travel, -box.top-reveal));
+    if(Math.abs(reel.scrollLeft-pageOffset)>.5)reel.scrollLeft=pageOffset;
   }
   function queue(){if(!queued){queued=true;requestAnimationFrame(paint);}}
+  function measure(){
+    travel=Math.max(0,reel.scrollWidth-reel.clientWidth);
+    loom.style.setProperty('--reel-travel',travel+'px');
+    reelButtons();queue();
+  }
+  new ResizeObserver(measure).observe(reel);
   window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);
   reduce.addEventListener('change',queue);layout.addEventListener('change',queue);
   function alignChapter(id,behavior){
-    const top=scrollY+loom.getBoundingClientRect().top+(id==='sampler'?loom.offsetHeight-loom.firstElementChild.offsetHeight:0);
+    const top=id==='sampler'?samplerStart():scrollY+loom.getBoundingClientRect().top;
     scrollTo({top,behavior});
   }
   function syncAnchor(){
@@ -63,5 +89,5 @@
   const works=document.querySelector('#works');
   new IntersectionObserver(([entry])=>works.classList.toggle('on-shelf',entry.isIntersecting),{threshold:.12}).observe(works);
   new IntersectionObserver(([e])=>studio.classList.toggle('at-loom',e.isIntersecting),{threshold:.26}).observe(studio);
-  paint();reelButtons();
+  measure();paint();
 })();

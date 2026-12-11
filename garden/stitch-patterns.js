@@ -8,8 +8,11 @@ const stitchPatterns = (() => {
   };
   function build(key,spec){
     const art=new Image(),tracing=new Image();
-    art.src='garden/'+key+'.webp';
-    tracing.src='garden/'+key+'-drawing.webp';
+    const artUrl='garden/'+key+'.webp', tracingUrl='garden/'+key+'-drawing.webp';
+    function load(){
+      if(art.hasAttribute('src'))return;
+      art.src=artUrl;tracing.src=tracingUrl;
+    }
     const width=Math.min(364,630*spec.w/spec.h);
     const frame={x:(740-width)/2,y:60,width,height:width*spec.h/spec.w};
     const across=Math.ceil(spec.w/cell),down=Math.ceil(spec.h/cell);
@@ -33,7 +36,7 @@ const stitchPatterns = (() => {
     }
     cells.sort((a,b)=>a.phase-b.phase||a.order-b.order);
     return {
-      art,tracing,frame,cells,imageWidth:spec.w,imageHeight:spec.h,needle:spec.needle,
+      art,tracing,load,artUrl,tracingUrl,frame,cells,imageWidth:spec.w,imageHeight:spec.h,needle:spec.needle,
       scale:frame.width/spec.w,finish:cells.findIndex(piece=>piece.phase===7)
     };
   }

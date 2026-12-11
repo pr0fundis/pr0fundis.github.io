@@ -242,6 +242,7 @@
     if(choice.getAttribute('aria-pressed')==='true')return;
     const key=choice.dataset.pattern;
     studio.dataset.stitchPattern=key;
+    stitchPatterns[key].load();
     pattern=patterns[key];build(pattern);
     cloth.clearRect(0,0,canvas.width,canvas.height);drawn=0;
     choices.forEach(el=>el.setAttribute('aria-pressed',String(el===choice)));
@@ -266,7 +267,7 @@
     });
   }
   build(pattern);
-  new IntersectionObserver(([e])=>{visible=e.intersectionRatio>=.35;sync();},{threshold:[0,.35]}).observe(canvas);
+  new IntersectionObserver(([e])=>{visible=e.intersectionRatio>=.35;if(visible)stitchPatterns[studio.dataset.stitchPattern].load();sync();},{threshold:[0,.35]}).observe(canvas);
   new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',preference);preference();
 })();

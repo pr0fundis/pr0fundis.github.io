@@ -119,3 +119,48 @@
 #project[data-flower="magnolia"] .flow > div {
   border-top-color:color-mix(in srgb,var(--stitch) 73%,#e7d9ba);
 }
+
+/* Put a glimpse of the actual work beside its primary action. */
+#project .project-copy h2 {text-wrap:balance}
+#project .project-facts {margin-block:20px}
+#project .project-actions {align-items:stretch;flex-wrap:wrap;gap:10px 17px}
+#project .evidence-jump {
+  color:var(--paper);background:color-mix(in srgb,var(--scene) 80%,var(--accent));
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:11px;
+  min-height:66px;min-width:min(278px,100%);
+  border:1px solid color-mix(in srgb,var(--accent) 52%,var(--scene));
+  border-radius:2px;padding:6px 10px 6px 6px;text-align:left;
+}
+#project .evidence-jump:is(:hover,:focus-visible){border-color:var(--accent);background:color-mix(in srgb,var(--scene) 69%,var(--accent))}
+.evidence-action{display:grid;gap:1px}
+.evidence-action b{font-weight:550;font-size:15px}
+.evidence-action small{color:#eddbcd;font-size:11px}
+.evidence-thumb{position:relative;width:78px;aspect-ratio:16/10;overflow:hidden;background:#100d15}
+.evidence-thumb img{width:100%;height:100%;object-fit:cover}
+.evidence-thumb:has(img[hidden]){
+  background:repeating-linear-gradient(90deg,#15170e00 0 3px,#15170e67 3px 4px),
+    radial-gradient(ellipse,#a98d58,#5b4d31 62%,#312d22);
+}
+.evidence-thumb:has(img[hidden]) i{
+  position:absolute;left:22%;top:21%;width:57%;height:55%;
+  border:1px solid #e9d7ad;
+  background:linear-gradient(156deg,transparent 48%,#e9d7ad 49% 50%,transparent 51%) left top/50% 70% no-repeat,
+    linear-gradient(-156deg,transparent 48%,#e9d7ad 49% 50%,transparent 51%) right top/50% 70% no-repeat;
+}
+.evidence-arrow{font-size:16px;color:var(--accent)}
+#project .next-project{display:inline-flex;align-items:center;gap:7px;border:0;padding:0 2px}
+#project .next-project i{font-size:15px;font-style:normal;color:var(--accent)}
+#project .next-project:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:550px){
+  #project .project-actions{align-items:center}
+  #project .evidence-jump{width:100%}
+  #project .next-project{min-height:36px}
+}
+/* Reach the project media on a short screen before reading the supporting facts. */
+@media(max-width:780px) and (max-height:680px){
+  #project .flower-field{height:39svh;min-height:192px}
+  #project .project-copy{display:flex;flex-direction:column;align-items:stretch;padding-bottom:24px}
+  #project .project-copy h2{font-size:clamp(34px,9vw,44px)}
+  #project .project-actions{margin-top:12px}
+  #project .project-facts{order:1;margin:14px 0 0}
+}

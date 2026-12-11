@@ -77,8 +77,9 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
     const from=scrollY, height=viewport();
     const {pinned,stops}=chapters();
     const seam=Math.max(0,Math.min(from,about.getBoundingClientRect().top+from-height*(pinned?1:.91)));
+    const reelTime=pinned?Math.min(1380,Math.max(690,(seam-stops.sampler)/1.65)):690;
     const leaves=[
-      {name:'sampler',y:stops.sampler,ms:690,continuous:pinned},
+      {name:'sampler',y:stops.sampler,ms:reelTime,continuous:pinned},
       {name:'studio',y:stops.studio,ms:770,continuous:pinned},
       {name:'works',y:stops.works,ms:750},
       {name:'home',y:0,ms:920}

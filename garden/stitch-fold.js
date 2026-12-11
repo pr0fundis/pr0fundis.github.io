@@ -36,18 +36,19 @@ function bindStitchFold(works, studio, reduced) {
   return function draw(top,height){
     const key=studio.dataset.stitchPattern;
     const pattern=stitchPatterns[key];
-    if(key!==selected){
-      handoff(null);selected=key;
-      face.src=pattern.art.src;back.src=pattern.tracing.src;
-      slip.src=pattern.art.src;
-      motion.style.width=pattern.imageWidth+'px';motion.style.height=pattern.imageHeight+'px';
-    }
     const fromProgress=(height*.95-top)/(height*.88);
     const p=clamp(fromProgress);
-    if(!p||p===1||reduced.matches||dialog.open
-      ||'returning' in document.documentElement.dataset||!face.naturalWidth||!back.naturalWidth){
+    if(!p||p===1||reduced.matches||dialog.open||'returning' in document.documentElement.dataset){
       handoff(null);return;
     }
+    pattern.load();
+    if(key!==selected){
+      handoff(null);selected=key;
+      face.src=pattern.artUrl;back.src=pattern.tracingUrl;
+      slip.src=pattern.artUrl;
+      motion.style.width=pattern.imageWidth+'px';motion.style.height=pattern.imageHeight+'px';
+    }
+    if(!face.naturalWidth||!back.naturalWidth){handoff(null);return;}
     const origin=slip.getClientRects().length?slip:plates[key];
     if(!origin.naturalWidth){handoff(null);return;}
 

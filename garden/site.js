@@ -5,21 +5,21 @@
   const items = {
     iris: {
       title:'失名王座', type:'鸢尾 · 回合制游戏', accent:'#d5baf0', dark:'#191423',
-      description:'在百层宫城里，敌人的假动作也有自己的节拍。看清紫色的虚招，等游标落入金色刻度，把一次完美招架接成反击。',
-      facts:[['作品形式','桌面角色扮演游戏'],['战斗设计','招架、破势与证人援助'],['选花缘由','鸢尾的剑形叶，呼应宫城里的折刃。']],
-      action:'看实战片段', heading:'折刃入宫', clip:'throne', caption:'截自低配角色对阵首领的实战录像。'
+      description:'看破虚招，踩准金色刻度，用一次完美招架接出反击。',
+      facts:[['战斗','招架、破势、证人援助'],['花样','鸢尾的剑形叶，呼应宫城折刃']],
+      action:'看实战片段', summary:'11 秒 · 低配挑战', heading:'折刃入宫', clip:'throne', caption:'截自低配角色对阵首领的实战录像。'
     },
     poppy: {
       title:'第三声铃·幕后', type:'虞美人 · 代码短片', accent:'#ed9395', dark:'#261016',
-      description:'一座木偶剧场，一截红线，三声铃响。我用代码搭起舞台，让灯光、机关和演员的动作沿着同一条时间线发生。',
-      facts:[['作品形式','木偶剧场恐怖短片'],['全片时长','七十八秒'],['选花缘由','虞美人的暗红花瓣，像剧场垂下的幕布。']],
-      action:'看舞台片段', heading:'铃响之前', clip:'stage', caption:'节选自原片，保留舞台音效与原声。'
+      description:'一座木偶剧场，一截红线，三声铃响。用代码编排灯光、机关和演员动作。',
+      facts:[['全片','78 秒 · 剧场恐怖'],['花样','虞美人的暗红花瓣，像垂下的幕布']],
+      action:'看舞台片段', summary:'11 秒 · 保留原声', heading:'铃响之前', clip:'stage', caption:'节选自原片，保留舞台音效与原声。'
     },
     magnolia: {
       title:'离线密匣', type:'白玉兰 · 桌面工具', accent:'#e8d4a7', dark:'#17211d',
-      description:'有些文字只想留在自己的电脑里。我做了一个本地加密工具，让文本、文件和保险库记录都能在离线时加密与恢复。',
-      facts:[['作品形式','桌面加密工具'],['工作方式','本地处理文本、文件与保险库'],['选花缘由','层层收拢的玉兰花瓣，让我想到被妥善收好的信。']],
-      action:'看使用流程', heading:'一段文字怎样被收好', steps:[
+      description:'一个本地加密工具。文本、文件和保险库记录，都能离线加密与恢复。',
+      facts:[['处理位置','本机'],['花样','白玉兰的合抱花瓣，像一封收好的信']],
+      action:'看使用流程', summary:'3 步 · 写入、封存、恢复', heading:'一段文字怎样被收好', steps:[
         ['写下原文','在本地输入需要保存的文字，或选取要处理的文件。'],
         ['用口令封存','设置口令，由程序生成密文。密文可以另存或传递。'],
         ['在本地恢复','在解密界面打开密文，输入对应口令，取回原来的内容。']]
@@ -30,7 +30,7 @@
   let active=null, trigger=null, clip=null, origin=null;
   document.addEventListener('click',event=>{
     const link=event.target.closest('.plate,.sample');
-    if(link){
+    if(link instanceof HTMLAnchorElement && Object.hasOwn(items,link.hash.slice(1))){
       trigger=link;
       const r=link.getBoundingClientRect();
       origin=event.detail?{x:event.clientX,y:event.clientY}:{x:r.left+r.width/2,y:r.top+r.height/2};
@@ -88,7 +88,7 @@
       for(const animation of el.getAnimations())animation.cancel();
   }
   function route(){
-    const id=location.hash.slice(1),item=items[id];
+    const id=location.hash.slice(1),item=Object.hasOwn(items,id)?items[id]:null;
     if(!item){if(dialog.open)leaveProject(false);return;}
     if(exitAnimation){const interrupted=exitAnimation;exitAnimation=null;interrupted.cancel();}
     if(active===id&&dialog.open){evidenceThread.resume();return;}
@@ -101,7 +101,13 @@
     $('#project-type').textContent=item.type;$('#project-title').textContent=item.title;$('.project-description').textContent=item.description;
     $('.project-flower').src='garden/'+id+'.webp';$('.plant-hint').hidden=marks.childElementCount>0;
     $('.project-facts').replaceChildren(...item.facts.map(([key,value])=>{const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=value;row.append(dt,dd);return row;}));
-    $('.evidence-jump').textContent=item.action;fillEvidence(item);
+    $('.evidence-action b').textContent=item.action;
+    $('.evidence-action small').textContent=item.summary;
+    const thumb=$('.evidence-thumb img');
+    thumb.hidden=!item.clip;
+    if(item.clip)thumb.src='garden/'+item.clip+'.webp';
+    else thumb.removeAttribute('src');
+    fillEvidence(item);
     if(!dialog.open)dialog.showModal();
     dialog.scrollTo({top:0,behavior:'instant'});$('.close').focus({preventScroll:true});
     if(!motion.matches){
@@ -187,9 +193,19 @@
     const r=field.getBoundingClientRect();plant(e.detail?e.clientX:r.left+r.width*.62,e.detail?e.clientY:r.top+r.height*.5);
   });
   const cover=$('#home'), lid=$('.blink img'), flower=$('.flower-tug');
-  let blinkTimer=0, blinkAnimation=null, petalAnimation=null, heroVisible=false;
+  const portrait=$('.portrait');
+  let blinkTimer=0, blinkAnimation=null, petalAnimation=null, heroVisible=false, arrivalBlinkAt=0;
+  let portraitReady=false, coverLimit=cover.clientHeight*.55, withinCover=scrollY<coverLimit;
+  function loadBlink(){
+    if(portraitReady&&heroVisible&&withinCover&&!motion.matches&&!lid.hasAttribute('src')){
+      lid.src=lid.dataset.src;
+    }
+  }
+  portrait.decode().then(()=>{
+    requestAnimationFrame(()=>{portraitReady=true;loadBlink();});
+  }).catch(()=>{});
   function canBlink(){
-    return heroVisible&&!document.hidden&&!dialog.open&&!motion.matches
+    return heroVisible&&withinCover&&!document.hidden&&!dialog.open&&!motion.matches
       &&!('returning' in document.documentElement.dataset)&&lid.naturalWidth;
   }
   function scheduleBlink(delay){
@@ -197,17 +213,29 @@
     if(!canBlink())return;
     blinkTimer=setTimeout(()=>{
       if(!canBlink())return;
+      arrivalBlinkAt=0;
       const sequence=[0,2,5,8,9,9,9,8,6,4,2,0];
+      const patch=lid.parentElement;
+      patch.dataset.blinking='';
       blinkAnimation=lid.animate(sequence.map(n=>({transform:'translateY(-'+n*10+'%)',easing:'steps(1,end)'})),{duration:384});
+      blinkAnimation.finished.then(()=>delete patch.dataset.blinking,()=>delete patch.dataset.blinking);
       scheduleBlink(3400+Math.random()*1700);
     },delay);
   }
   function resetBlink(){
-    clearTimeout(blinkTimer);blinkAnimation?.cancel();petalAnimation?.cancel();scheduleBlink(1050);
+    clearTimeout(blinkTimer);blinkAnimation?.cancel();petalAnimation?.cancel();loadBlink();scheduleBlink(1050);
   }
   new IntersectionObserver(([entry])=>{
+    if(heroVisible===entry.isIntersecting)return;
     heroVisible=entry.isIntersecting;resetBlink();
   },{threshold:.08}).observe(cover);
+  function updateCover(){
+    const inView=scrollY<coverLimit;
+    if(inView===withinCover)return;
+    withinCover=inView;resetBlink();
+  }
+  new ResizeObserver(()=>{coverLimit=cover.clientHeight*.55;updateCover();}).observe(cover);
+  addEventListener('scroll',updateCover,{passive:true});
   cover.addEventListener('cover-return-start',resetBlink);
   cover.addEventListener('cover-return-end',event=>{
     resetBlink();
@@ -219,9 +247,10 @@
       {opacity:1,transform:'translate(-.33px,.35px) rotate(-.45deg)',offset:.64},
       {opacity:0,transform:'none'}
     ],{duration:460,easing:'ease-in-out'});
+    arrivalBlinkAt=performance.now()+185;
     scheduleBlink(185);
   });
-  lid.addEventListener('load',resetBlink);
+  lid.addEventListener('load',()=>scheduleBlink(arrivalBlinkAt?Math.max(0,arrivalBlinkAt-performance.now()):1050));
   new MutationObserver(resetBlink).observe(dialog,{attributes:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause();resetBlink();});
   motion.addEventListener('change',resetBlink);

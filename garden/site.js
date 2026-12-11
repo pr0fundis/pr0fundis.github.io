@@ -186,17 +186,41 @@
   $('.plant-button').addEventListener('click',e=>{
     const r=field.getBoundingClientRect();plant(e.detail?e.clientX:r.left+r.width*.62,e.detail?e.clientY:r.top+r.height*.5);
   });
-  const lid=$('.blink img');let blinkTimer=0,blinkAnimation=null,heroVisible=false;
+  const cover=$('#home'), lid=$('.blink img'), flower=$('.flower-tug');
+  let blinkTimer=0, blinkAnimation=null, petalAnimation=null, heroVisible=false;
+  function canBlink(){
+    return heroVisible&&!document.hidden&&!dialog.open&&!motion.matches
+      &&!('returning' in document.documentElement.dataset)&&lid.naturalWidth;
+  }
   function scheduleBlink(delay){
-    clearTimeout(blinkTimer);if(!heroVisible||document.hidden||dialog.open||motion.matches||!lid.naturalWidth)return;
+    clearTimeout(blinkTimer);
+    if(!canBlink())return;
     blinkTimer=setTimeout(()=>{
+      if(!canBlink())return;
       const sequence=[0,2,5,8,9,9,9,8,6,4,2,0];
       blinkAnimation=lid.animate(sequence.map(n=>({transform:'translateY(-'+n*10+'%)',easing:'steps(1,end)'})),{duration:384});
       scheduleBlink(3400+Math.random()*1700);
     },delay);
   }
-  function resetBlink(){clearTimeout(blinkTimer);blinkAnimation?.cancel();scheduleBlink(1050);}
-  new IntersectionObserver(([entry])=>{heroVisible=entry.isIntersecting;resetBlink();},{threshold:.08}).observe($('#home'));
+  function resetBlink(){
+    clearTimeout(blinkTimer);blinkAnimation?.cancel();petalAnimation?.cancel();scheduleBlink(1050);
+  }
+  new IntersectionObserver(([entry])=>{
+    heroVisible=entry.isIntersecting;resetBlink();
+  },{threshold:.08}).observe(cover);
+  cover.addEventListener('cover-return-start',resetBlink);
+  cover.addEventListener('cover-return-end',event=>{
+    resetBlink();
+    if(!event.detail.arrived||motion.matches||document.hidden)return;
+    heroVisible=true;
+    petalAnimation=flower.animate([
+      {opacity:0,transform:'none'},
+      {opacity:1,transform:'translate(1.25px,.7px) rotate(1.35deg)',offset:.33},
+      {opacity:1,transform:'translate(-.33px,.35px) rotate(-.45deg)',offset:.64},
+      {opacity:0,transform:'none'}
+    ],{duration:460,easing:'ease-in-out'});
+    scheduleBlink(185);
+  });
   lid.addEventListener('load',resetBlink);
   new MutationObserver(resetBlink).observe(dialog,{attributes:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause();resetBlink();});

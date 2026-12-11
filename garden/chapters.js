@@ -129,5 +129,11 @@
     };
   }
   bindReturnHome(about,home,reduce,drawLastStitch,value=>{endingOverride=value;queue();},returnStops);
+  bindingThread.mount(home,works,studio,sampler);
+  // A fresh URL opens at the cover. Fragment links and browser traversal keep their place.
+  addEventListener('pageshow',event=>{
+    const navigation=performance.getEntriesByType('navigation')[0];
+    if(!event.persisted&&!location.hash&&navigation?.type==='navigate')scrollTo({top:0,behavior:'instant'});
+  });
   measure();paint();
 })();

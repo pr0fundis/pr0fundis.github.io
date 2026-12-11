@@ -10,7 +10,7 @@ function bindLastStitch(about) {
 
   // Sample the curve once per layout and use its length to advance the needle evenly.
   function makePath(width,endX,endY,gutter) {
-    const right=width-gutter*.47;
+    const right=bindingThread.edge(width,gutter);
     const points=[{x:right,y:1,distance:0}];
     function curve(x1,y1,x2,y2,x3,y3){
       const start=points.at(-1);
@@ -65,8 +65,8 @@ function bindLastStitch(about) {
     const x=mix(prev.x,next.x,t),y=mix(prev.y,next.y,t);
     ctx.lineTo(x,y);ctx.lineJoin='round';ctx.lineCap='round';
     ctx.strokeStyle='#0d070c';ctx.lineWidth=4.3;ctx.stroke();
-    ctx.strokeStyle='#d36a7a';ctx.lineWidth=2.3;ctx.stroke();
-    ctx.strokeStyle='#f2b2a2';ctx.lineWidth=.7;ctx.setLineDash([1.2,4]);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle=bindingThread.silk;ctx.lineWidth=2.3;ctx.stroke();
+    ctx.strokeStyle=bindingThread.glint;ctx.lineWidth=.7;ctx.setLineDash([1.2,4]);ctx.stroke();ctx.setLineDash([]);
 
     const finish=clamp((p-.88)/.12);
     if(finish>0){

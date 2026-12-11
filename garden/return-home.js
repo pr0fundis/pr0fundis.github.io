@@ -2,6 +2,7 @@
 function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
   const links=about.querySelectorAll('footer a[href="#home"]');
   const portrait=home.querySelector('.portrait');
+  const works=document.querySelector('#works');
   const linen=new Image();
   linen.src='garden/linen.webp';
   const viewport=()=>document.documentElement.clientHeight;
@@ -49,12 +50,12 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
   }
 
   function guide(ctx,w,h,step,p,overall){
-    const photo=portrait.getBoundingClientRect();
+    const flower=bindingThread.flower(portrait.getBoundingClientRect());
     const anchor={
-      x:Math.min(w-13,Math.max(13,photo.left+photo.width*.875)),
-      y:Math.min(h*.73,Math.max(17,photo.top+photo.height*.155))
+      x:Math.min(w-13,Math.max(13,flower.x)),
+      y:Math.min(h*.73,Math.max(17,flower.y))
     };
-    const tailX=w-Math.min(w*.06,116)*.47;
+    const tailX=bindingThread.edge(w,parseFloat(getComputedStyle(works).paddingLeft));
     const points=[[tailX,h*.945],[w*.83,h*.68],[w*.61,h*.48],[w*.74,h*.29]];
     const start=points[step], end=points[step+1]||[anchor.x,anchor.y];
     const t=smooth(p);
@@ -67,17 +68,19 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
     ctx.beginPath();ctx.moveTo(x,y);
     ctx.bezierCurveTo(x-slack*.31,y+slack*.55,right,y+slack*.88,right,y+slack);
     ctx.lineWidth=4;ctx.strokeStyle='#3b1323';ctx.stroke();
-    ctx.lineWidth=2.1;ctx.strokeStyle='#cf5370';ctx.stroke();
-    ctx.lineWidth=.7;ctx.strokeStyle='#ffb7a8';ctx.stroke();
+    ctx.lineWidth=2.1;ctx.strokeStyle=bindingThread.silk;ctx.stroke();
+    ctx.lineWidth=.7;ctx.strokeStyle=bindingThread.glint;ctx.stroke();
     ctx.beginPath();ctx.moveTo(x-3,y);ctx.lineTo(x+6,y+14);
     ctx.strokeStyle='#f7e3d6';ctx.lineWidth=1.3;ctx.stroke();
     ctx.globalAlpha=1;
   }
 
-  function stop(){
+  function stop(arrived=false){
     if(!run)return;
     cancelAnimationFrame(run.frame);run.canvas.remove();
     run=null;update(null);
+    delete document.documentElement.dataset.returning;
+    home.dispatchEvent(new CustomEvent('cover-return-end',{detail:{arrived:arrived===true}}));
   }
   function start(event){
     if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||reduced.matches||scrollY<1)return;
@@ -104,6 +107,8 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
     const released=Math.min(starting,.88);
     const startTime=performance.now();
     run={canvas,frame:0};
+    document.documentElement.dataset.returning='';
+    home.dispatchEvent(new Event('cover-return-start'));
     function setY(y){
       if(Math.abs(scrollY-y)>.6)scrollTo({top:y,behavior:'instant'});
     }
@@ -136,7 +141,7 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
         const turnTime=elapsed-releaseMs-retractMs;
         update(0);turnLeaves(turnTime);
         if(turnTime>=leafTime){
-          stop();
+          stop(true);
           if(location.hash!=='#home')history.pushState(null,'','#home');
           home.querySelector('h1').focus({preventScroll:true});
           return;

@@ -67,6 +67,11 @@
     const height=document.documentElement.clientHeight;
     const aboutBox=about.getBoundingClientRect();
     drawLastStitch(aboutBox,height,reduce.matches,endingOverride);
+    if('threadStowed' in home.dataset){
+      const retained=reduce.matches?1:Math.min(1,Math.max(0,(scrollY-height*.018)/(height*.24)));
+      bindingThread.trim(home,retained);
+      if(retained===1)delete home.dataset.threadStowed;
+    }
     if(!reduce.matches){
       const cover=entry(works.getBoundingClientRect().top,height);
       const studioEntry=entry(box.top,height);

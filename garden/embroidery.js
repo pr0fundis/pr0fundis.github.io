@@ -152,9 +152,9 @@
   const studio=document.querySelector('#studio');
   const choices=[...studio.querySelectorAll('[data-pattern]')];
 
-  let poppyDraft=null;
-  function drawPoppy(){
-    const {cloth:art,tracing,frame,cells,scale,finish}=poppyPattern;
+  const drafts=new Map();
+  function drawMatchedPattern(specimen){
+    const {art,tracing,frame,cells,scale,finish,needle}=specimen;
     const count=Math.floor(Math.min(1,Math.max(0,time-outlineTime)/sewTime)*cells.length);
     if(count<drawn){
       cloth.clearRect(0,0,canvas.width,canvas.height);drawn=0;
@@ -166,20 +166,22 @@
         Math.round((x+w)*scale)-left,Math.round((y+h)*scale)-top);
     }
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    if(!poppyDraft){
+    let draftCanvas=drafts.get(specimen);
+    if(!draftCanvas){
       // Keep the tracing's filter off the per-frame needle loop.
-      poppyDraft=document.createElement('canvas');
-      poppyDraft.width=canvas.width;poppyDraft.height=canvas.height;
-      const draft=poppyDraft.getContext('2d');
+      draftCanvas=document.createElement('canvas');
+      draftCanvas.width=canvas.width;draftCanvas.height=canvas.height;
+      const draft=draftCanvas.getContext('2d');
       draft.filter='brightness(1.65) drop-shadow(0 0 .67px #c9b39090)';
       draft.drawImage(tracing,frame.x,frame.y,frame.width,frame.height);
+      drafts.set(specimen,draftCanvas);
     }
-    ctx.drawImage(poppyDraft,0,0);
+    ctx.drawImage(draftCanvas,0,0);
     ctx.drawImage(backing,0,0);
     if(time<outlineTime){
       const t=time/outlineTime;
       const y=frame.y+frame.height*(.94-.69*t);
-      const x=frame.x+frame.width*(.43+.07*Math.sin(Math.PI*t));
+      const x=frame.x+frame.width*(needle+.07*Math.sin(Math.PI*t));
       if(time>0)needleAt(x,y,(time%170)/170,pattern.thread);
     }else if(count<cells.length){
       const {x,y,phase}=cells[count];
@@ -192,8 +194,9 @@
     stages.forEach((el,i)=>el.classList.toggle('on',i===stage));
   }
   function draw(){
-    if(pattern===patterns.poppy&&poppyPattern.cloth.naturalWidth&&poppyPattern.tracing.naturalWidth){
-      drawPoppy();return;
+    const specimen=stitchPatterns[studio.dataset.stitchPattern];
+    if(specimen.art.naturalWidth&&specimen.tracing.naturalWidth){
+      drawMatchedPattern(specimen);return;
     }
     const count=Math.min(stitches.length,Math.floor(Math.max(0,time-outlineTime)/sewTime*stitches.length));
     if(count<drawn){cloth.clearRect(0,0,canvas.width,canvas.height);drawn=0;}
@@ -250,16 +253,18 @@
   };
   studio.dataset.stitchPattern='poppy';
   studio.addEventListener('stitch-fold-change',()=>{
-    if(studio.hasAttribute('data-tracing')&&pattern===patterns.poppy&&!paused){
+    if(studio.hasAttribute('data-tracing')&&!paused){
       time=0;draw();
     }
     sync();
   });
-  for(const image of [poppyPattern.cloth,poppyPattern.tracing])image.addEventListener('load',()=>{
-    if(pattern===patterns.poppy&&poppyPattern.cloth.naturalWidth&&poppyPattern.tracing.naturalWidth){
-      cloth.clearRect(0,0,canvas.width,canvas.height);drawn=0;draw();
-    }
-  });
+  for(const [key,specimen] of Object.entries(stitchPatterns)){
+    for(const image of [specimen.art,specimen.tracing])image.addEventListener('load',()=>{
+      if(studio.dataset.stitchPattern===key&&specimen.art.naturalWidth&&specimen.tracing.naturalWidth){
+        cloth.clearRect(0,0,canvas.width,canvas.height);drawn=0;draw();
+      }
+    });
+  }
   build(pattern);
   new IntersectionObserver(([e])=>{visible=e.intersectionRatio>=.35;sync();},{threshold:[0,.35]}).observe(canvas);
   new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});

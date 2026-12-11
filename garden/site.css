@@ -184,29 +184,65 @@
   mask-image:radial-gradient(ellipse 5% 6% at 87.5% 15.5%,#000 60%,transparent);
 }
 
-.poppy-slip{display:none}
-.poppy-transfer {
-  position:fixed;left:0;top:0;width:517px;height:953px;z-index:5;
+.stitch-slip{display:none}
+.stitch-transfer {
+  position:fixed;left:0;top:0;z-index:5;
   transform-origin:0 0;pointer-events:none;
 }
-.poppy-transfer img {
+.stitch-transfer img {
   position:absolute;inset:0;width:100%;height:100%;max-width:none;
-  transform:scaleX(calc(1 - var(--poppy-turn,0) * .11));
+  transform:scaleX(calc(1 - var(--stitch-turn,0) * .11));
 }
-.poppy-transfer img:first-child {
-  clip-path:inset(0 0 calc(100% * var(--poppy-ink,0)) 0);
+.stitch-transfer img:first-child {
+  clip-path:inset(0 0 calc(100% * var(--stitch-ink,0)) 0);
 }
-.poppy-transfer img:last-child {
-  clip-path:inset(calc(100% * (1 - var(--poppy-ink,0))) 0 0 0);
+.stitch-transfer img:last-child {
+  clip-path:inset(calc(100% * (1 - var(--stitch-ink,0))) 0 0 0);
   filter:brightness(1.65) drop-shadow(0 0 1px #c9b39090);
 }
-.poppy-fold-source,#studio[data-tracing] .sewing canvas{visibility:hidden}
+.stitch-fold-source,#studio[data-tracing] .sewing canvas{visibility:hidden}
 @media ((max-width:550px) or (max-height:625px)) and (prefers-reduced-motion:no-preference){
-  .poppy-slip{
+  .stitch-slip{
     display:grid;place-items:center;width:72px;height:88px;margin:17px auto -22px;
     background:linear-gradient(90deg,#eee2cd70,#fff6e680,#d8c8ac3d);
     border:1px dashed #a678705e;border-radius:1px;
   }
-  .poppy-slip img{width:40px;height:74px;object-fit:contain}
-  .poppy-slip:has(.poppy-fold-source){border-color:transparent;background:none}
+  .stitch-slip img{width:40px;height:74px;object-fit:contain}
+  .stitch-slip:has(.stitch-fold-source){border-color:transparent;background:none}
+}
+/* Keep the studio entry controls separate from the links that open a work. */
+.fold-picker {
+  display:flex;flex-wrap:wrap;align-items:center;gap:7px;
+  margin:16px 0 0;color:#653d42;font-size:12px;
+}
+.fold-picker span{margin-right:5px}
+.fold-picker button{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;
+  background:#fcf5e754;border:1px solid #a27c705e;border-radius:2px;color:#60444a;
+}
+.fold-picker button:is(:hover,[aria-pressed="true"]){border-color:#926473;background:#e4d0c3a6;color:#55323c}
+.fold-picker i{width:9px;height:6px;border-radius:60%;background:#a17eb7}
+.fold-picker [data-fold-pattern="poppy"] i{background:#af5262}
+.fold-picker [data-fold-pattern="magnolia"] i{background:#b29a69}
+
+.sample.study{flex-basis:clamp(169px,20vw,350px)}
+.sample.study img{padding:8px 5px 5px}
+.sample.empty-sample{flex-basis:clamp(152px,17vw,280px);color:#71534f}
+.empty-cloth{height:clamp(130px,29svh,310px);display:grid;place-items:center}
+.empty-cloth::before{
+  content:"";width:60%;height:78%;max-width:150px;max-height:175px;
+  border:1px dashed #a082706f;outline:1px solid #fff3;
+  outline-offset:4px;border-radius:2px;
+  background:linear-gradient(105deg,#ae87690a,#fff9e830 70%,#93684b0d);
+  box-shadow:inset 0 1px 3px #97745410;
+}
+.sample.empty-sample span{font-size:clamp(20px,1.64vw,29px)}
+@media(max-width:780px){
+  .sample.study{flex-basis:48vw}
+  .sample.empty-sample{flex-basis:41vw}
+}
+/* Let the moving samples tuck under the side bindings as the reel turns. */
+.sample-reel{
+  --cloth-edge:clamp(11px,2.9vw,38px);
+  mask-image:linear-gradient(90deg,transparent,#000 var(--cloth-edge),#000 calc(100% - var(--cloth-edge)),transparent);
 }

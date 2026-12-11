@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100d11"><meta name="description" content="深处花房，一本会开花的个人作品集。用三枝绣花收藏游戏、短片和离线工具。">
 <title>深处花房 · 花间作品集</title>
-<link rel="icon" href="garden/favicon.png"><link rel="preload" as="image" href="garden/portrait.webp"><link rel="stylesheet" href="garden/site.css?v=11">
+<link rel="icon" href="garden/favicon.png"><link rel="preload" as="image" href="garden/portrait.webp"><link rel="stylesheet" href="garden/site.css?v=12">
 <link rel="stylesheet" href="garden/folio.css?v=5">
-<script src="garden/flower-turn.js?v=5" defer></script><script src="garden/evidence-thread.js" defer></script><script src="garden/site.js?v=9" defer></script><script src="garden/poppy-pattern.js" defer></script><script src="garden/poppy-fold.js" defer></script><script src="garden/embroidery.js?v=11" defer></script><script src="garden/binding-thread.js?v=10" defer></script><script src="garden/last-stitch.js?v=9" defer></script><script src="garden/return-home.js?v=10" defer></script><script src="garden/chapters.js?v=11" defer></script>
+<script src="garden/flower-turn.js?v=5" defer></script><script src="garden/evidence-thread.js" defer></script><script src="garden/site.js?v=9" defer></script><script src="garden/stitch-patterns.js" defer></script><script src="garden/stitch-fold.js" defer></script><script src="garden/embroidery.js?v=12" defer></script><script src="garden/binding-thread.js?v=10" defer></script><script src="garden/last-stitch.js?v=9" defer></script><script src="garden/return-home.js?v=10" defer></script><script src="garden/chapters.js?v=12" defer></script>
 </head>
 <body>
 
@@ -28,6 +28,12 @@
 </section>
 <section id="works" class="paper" aria-labelledby="works-title">
 <div class="section-heading"><div><p class="eyebrow"><span></span>第一章 · 作品</p><h2 id="works-title">作品花谱<span>。</span></h2></div><p>选一枝花，走进一件作品。</p></div>
+<div class="fold-picker" role="group" aria-label="选花入绷">
+<span>选花入绷</span>
+<button type="button" data-fold-pattern="iris" aria-pressed="false"><i></i>鸢尾</button>
+<button type="button" data-fold-pattern="poppy" aria-pressed="true"><i></i>虞美人</button>
+<button type="button" data-fold-pattern="magnolia" aria-pressed="false"><i></i>白玉兰</button>
+</div>
 <div class="plates">
 <a class="plate iris" href="#iris"><div class="specimen"><img src="garden/iris.webp" alt="紫色鸢尾刺绣" width="495" height="958" decoding="async"></div>
 <div class="plate-caption"><small>鸢尾 · 回合制游戏</small><h3>失名王座</h3><span class="plate-link">看作品 <b>↗</b></span></div></a>
@@ -36,7 +42,7 @@
 <a class="plate magnolia" href="#magnolia"><div class="specimen"><img src="garden/magnolia.webp" alt="白玉兰刺绣" width="530" height="938" decoding="async"></div>
 <div class="plate-caption"><small>白玉兰 · 桌面工具</small><h3>离线密匣</h3><span class="plate-link">看作品 <b>↗</b></span></div></a>
 </div>
-<div class="poppy-slip" aria-hidden="true"><img src="garden/poppy.webp" alt="" width="517" height="953"></div>
+<div class="stitch-slip" aria-hidden="true"><img src="garden/poppy.webp" alt="" width="517" height="953"></div>
 </section>
 <div class="chapter-loom"><div class="loom-window"><section id="studio" class="studio" aria-labelledby="studio-title">
 <div class="hoop"><div class="sewing"><canvas width="740" height="760" role="img" aria-label="虞美人刺绣"></canvas></div></div>
@@ -50,7 +56,13 @@
 <div class="sewing-steps" aria-hidden="true"><span>勾线</span><i></i><span>铺色</span><i></i><span>收针</span></div>
 <button id="sew-control" type="button">暂停刺绣</button><a class="to-sampler" href="#sampler">展开绣样 →</a></div>
 </section>
-<section id="sampler" class="sampler-page paper" aria-labelledby="sampler-title"><div class="sample-heading"><div><p class="eyebrow"><span></span>第三章 · 绣样</p><h2 id="sampler-title">一卷花样<span>。</span></h2></div><div class="reel-buttons"><button class="reel-prev" aria-label="向前翻绣样">←</button><button class="reel-next" aria-label="向后翻绣样">→</button></div></div><div class="sampler-band"><div class="sample-reel" aria-label="可横向翻阅的绣样"><a href="#iris" class="sample"><img loading="lazy" src="garden/iris.webp" alt=""><span>鸢尾</span><small>折刃的轮廓</small></a><a href="#poppy" class="sample"><img loading="lazy" src="garden/poppy.webp" alt=""><span>虞美人</span><small>剧场的暗红</small></a><a href="#magnolia" class="sample"><img loading="lazy" src="garden/magnolia.webp" alt=""><span>玉兰</span><small>收起一封信</small></a><a href="#iris" class="sample"><img loading="lazy" src="garden/iris-detail.webp" alt=""><span>剑形叶</span><small>鸢尾 · 针脚局部</small></a><a href="#poppy" class="sample"><img loading="lazy" src="garden/poppy-detail.webp" alt=""><span>薄花瓣</span><small>虞美人 · 针脚局部</small></a><a href="#magnolia" class="sample"><img loading="lazy" src="garden/magnolia-detail.webp" alt=""><span>合抱的花冠</span><small>玉兰 · 针脚局部</small></a></div></div></section></div></div>
+<section id="sampler" class="sampler-page paper" aria-labelledby="sampler-title"><div class="sample-heading"><div><p class="eyebrow"><span></span>第三章 · 绣样</p><h2 id="sampler-title">一卷花样<span>。</span></h2></div><div class="reel-buttons"><button class="reel-prev" aria-label="向前翻绣样">←</button><button class="reel-next" aria-label="向后翻绣样">→</button></div></div><div class="sampler-band"><div class="sample-reel" aria-label="可横向翻阅的绣样"><a href="#iris" class="sample"><img loading="lazy" src="garden/iris.webp" alt=""><span>鸢尾</span><small>折刃的轮廓</small></a><a href="#poppy" class="sample"><img loading="lazy" src="garden/poppy.webp" alt=""><span>虞美人</span><small>剧场的暗红</small></a><a href="#magnolia" class="sample"><img loading="lazy" src="garden/magnolia.webp" alt=""><span>白玉兰</span><small>收起一封信</small></a><a href="#iris" class="sample"><img loading="lazy" src="garden/iris-detail.webp" alt=""><span>剑形叶</span><small>鸢尾 · 针脚局部</small></a><a href="#poppy" class="sample"><img loading="lazy" src="garden/poppy-detail.webp" alt=""><span>薄花瓣</span><small>虞美人 · 针脚局部</small></a><a href="#magnolia" class="sample"><img loading="lazy" src="garden/magnolia-detail.webp" alt=""><span>合抱的花冠</span><small>玉兰 · 针脚局部</small></a>
+<article class="sample study camellia"><img loading="lazy" src="garden/camellia.webp" alt="藕粉山茶和油绿叶子的丝线绣样"><span>山茶</span><small>层叠花瓣 · 长短针</small></article>
+<article class="sample study lily-valley"><img loading="lazy" src="garden/lily-valley.webp" alt="浅白铃兰和灰绿叶子的丝线绣样"><span>铃兰</span><small>低垂花铃 · 缎面针</small></article>
+<article class="sample study anemone"><img loading="lazy" src="garden/anemone.webp" alt="雾蓝银莲花的丝线绣样"><span>银莲花</span><small>蓝紫花心 · 放射走线</small></article>
+<article class="sample study osmanthus"><img loading="lazy" src="garden/osmanthus.webp" alt="金桂与深绿叶片的丝线绣样"><span>桂花</span><small>金色花粒 · 打籽针</small></article>
+<div class="sample empty-sample"><div class="empty-cloth" aria-hidden="true"></div><span>空样位</span><small>留给下一件作品</small></div>
+<div class="sample empty-sample"><div class="empty-cloth" aria-hidden="true"></div><span>空样位</span><small>留给未来的花</small></div></div></div></section></div></div>
 <section id="about" class="about paper" aria-labelledby="about-title"><p class="eyebrow"><span></span>终章 · 花房主人</p>
 <div class="about-grid"><h2 id="about-title">关于我<span>。</span></h2><div><p class="about-intro">我喜欢把一个念头，<br>做到能玩、能看、能用。</p><p>在游戏里，我琢磨一次招架该停多久。在短片里，我安排第三声铃什么时候响。做工具时，我关心的是，断开网络之后，手里的事情还能不能做完。</p>
 <div class="contact"><a href="https://github.com/pr0fundis" target="_blank" rel="noopener">我的代码主页 ↗</a><a href="mailto:lililililili68688@gmail.com">写封信 ↗</a></div></div></div>

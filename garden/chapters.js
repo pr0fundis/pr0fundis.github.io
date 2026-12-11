@@ -8,7 +8,7 @@
   const works = document.querySelector('#works');
   const about = document.querySelector('#about');
   const drawLastStitch=bindLastStitch(about);
-  const drawPoppyFold=bindPoppyFold(works,studio,reduce);
+  const drawStitchFold=bindStitchFold(works,studio,reduce);
   const reel = document.querySelector('.sample-reel');
   const prev = document.querySelector('.reel-prev'), next = document.querySelector('.reel-next');
   const loomWindow = loom.querySelector('.loom-window');
@@ -87,7 +87,7 @@
     }
     if(!pinned()){
       studio.style.transform='';sampler.style.transform='';studio.inert=false;sampler.inert=false;
-      drawPoppyFold(box.top,height);return;
+      drawStitchFold(box.top,height);return;
     }
     const reveal = loomWindow.offsetHeight;
     const t=Math.max(0,Math.min(1,-box.top/reveal));
@@ -100,7 +100,7 @@
     // one horizontal pixel, until normal document scrolling reveals the next chapter.
     pageOffset=Math.max(0,Math.min(travel, -box.top-reveal));
     if(Math.abs(reel.scrollLeft-pageOffset)>.5)reel.scrollLeft=pageOffset;
-    drawPoppyFold(box.top,height);
+    drawStitchFold(box.top,height);
   }
   function queue(){if(!queued){queued=true;requestAnimationFrame(paint);}}
   function measure(){
@@ -110,10 +110,19 @@
   }
   new ResizeObserver(measure).observe(reel);
   window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);
-  studio.addEventListener('stitch-pattern-change',queue);
+  const foldChoices=[...works.querySelectorAll('[data-fold-pattern]')];
+  studio.addEventListener('stitch-pattern-change',()=>{
+    for(const choice of foldChoices)choice.setAttribute('aria-pressed',String(choice.dataset.foldPattern===studio.dataset.stitchPattern));
+    queue();
+  });
+  for(const choice of foldChoices)choice.onclick=()=>{
+    studio.querySelector('button[data-pattern="'+choice.dataset.foldPattern+'"]').click();
+    if(location.hash!=='#studio')history.pushState(null,'','#studio');
+    alignChapter('studio',reduce.matches?'instant':'smooth');
+  };
   new MutationObserver(queue).observe(document.querySelector('#project'),{attributes:true,attributeFilter:['open']});
   const prep=b=>{if(!b.complete)b.addEventListener('load',queue,{once:true});};
-  prep(poppyPattern.cloth);prep(poppyPattern.tracing);
+  for(const specimen of Object.values(stitchPatterns)){prep(specimen.art);prep(specimen.tracing);}
   reduce.addEventListener('change',queue);layout.addEventListener('change',queue);
   function alignChapter(id,behavior){
     const top=id==='sampler'?samplerStart():scrollY+loom.getBoundingClientRect().top;

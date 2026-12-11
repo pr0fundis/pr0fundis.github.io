@@ -302,3 +302,20 @@
   #works .specimen::after{transition:transform 320ms ease,opacity 320ms ease}
   #works .plate:is(:hover,:focus-visible) .specimen::after{transform:translateY(2px) scale(.84) rotate(-5deg);opacity:.58}
 }
+/* Keep the thread tips inside the same silhouette as the finished embroidery. */
+.sampler-stitch {
+  position:relative;
+  height:clamp(130px,29svh,310px);
+}
+.sample .sampler-stitch > img {height:100%}
+.sample.study .sampler-stitch {padding:8px 5px 5px}
+.sample.study .sampler-stitch > img {padding:0}
+.sampler-thread-edge{
+  position:absolute;inset:0;pointer-events:none;
+  mask-position:center;mask-repeat:no-repeat;mask-size:contain;
+  background:repeating-linear-gradient(122deg,#5b36302b 0 .85px,#fff2cfb0 1px 1.7px,transparent 2px 4.4px);
+}
+.sample.study .sampler-thread-edge {inset:8px 5px 5px}
+@media(prefers-reduced-motion:no-preference){
+  .sampler-stitch.thread-unsewn > img {clip-path:inset(100% 0 0 0)}
+}

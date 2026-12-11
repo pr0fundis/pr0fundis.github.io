@@ -8,6 +8,7 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
   const linen=new Image();
   linen.src='garden/linen.webp';
   const viewport=()=>document.documentElement.clientHeight;
+  const narrow=matchMedia('(max-width: 780px)');
   const clamp=value=>Math.max(0,Math.min(1,value));
   const smooth=value=>{const t=clamp(value);return t*t*(3-2*t);};
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -17,7 +18,7 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
     studio: ['#30202d','#382836','#171219','#795763','#745263'],
     sampler: ['#eee3d0','#f8edda','#d4bca3','#946b64','#b58877'],
     works: ['#eee3d0','#f5e9d1','#d3bea6','#8c675f','#a57d6e'],
-    home: ['#e8d9c6','#f4e8d3','#c6ad99','#8a6463','#a48075']
+    home: ['#291b1c','#533533','#170d10','#6b493e','#975d55']
   };
 
   function fold(ctx,w,h,p,name){
@@ -35,7 +36,7 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
     ctx.lineTo(w+1,first?h+1:-1);ctx.lineTo(-1,first?h+1:-1);ctx.closePath();ctx.clip();
     ctx.fillStyle=ground;ctx.fillRect(0,0,w,h);
     if(linen.complete&&linen.naturalWidth){
-      ctx.globalAlpha=name==='studio'?.1:.23;
+      ctx.globalAlpha=(name==='studio'||name==='home') ? .1 : .23;
       ctx.fillStyle=ctx.createPattern(linen,'repeat');ctx.fillRect(0,0,w,h);
       ctx.globalAlpha=1;
     }
@@ -48,7 +49,7 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
     ctx.beginPath();hem(edge);
     ctx.strokeStyle='#23141c32';ctx.lineWidth=8;ctx.stroke();
     ctx.beginPath();hem(edge+(first?7:-7));
-    ctx.setLineDash([2.5,4.8]);ctx.strokeStyle=name==='studio'?seam:'#9b4e59';ctx.lineWidth=1.15;ctx.stroke();ctx.setLineDash([]);
+    ctx.setLineDash([2.5,4.8]);ctx.strokeStyle=seam;ctx.lineWidth=1.15;ctx.stroke();ctx.setLineDash([]);
   }
 
   function stop(arrived=false){
@@ -77,14 +78,14 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
     const from=scrollY, height=viewport();
     const {pinned,stops}=chapters();
     const seam=Math.max(0,Math.min(from,about.getBoundingClientRect().top+from-height*(pinned?1:.91)));
-    const reelTime=pinned?Math.min(1380,Math.max(690,(seam-stops.sampler)/1.65)):690;
+    const reelTime=pinned?Math.min(1080,Math.max(560,(seam-stops.sampler)/2.15)):560;
     const leaves=[
       {name:'sampler',y:stops.sampler,ms:reelTime,continuous:pinned},
-      {name:'studio',y:stops.studio,ms:770,continuous:pinned},
-      {name:'works',y:stops.works,ms:750},
-      {name:'home',y:0,ms:920}
+      {name:'studio',y:stops.studio,ms:650,continuous:pinned},
+      {name:'works',y:stops.works,ms:620},
+      {name:'home',y:0,ms:800}
     ];
-    const releaseMs=320, retractMs=660;
+    const releaseMs=235, retractMs=450;
     const leafTime=leaves.reduce((sum,leaf)=>sum+leaf.ms,0);
     const starting=lastStitch.progress??1;
     const released=Math.min(starting,.88);
@@ -115,9 +116,16 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
       const w=canvas.width,h=canvas.height;
       ctx.clearRect(0,0,w,h);
       if(leaf.name==='home'&&p>=.5){
-        // Peel the last leaf towards the title so the portrait appears first.
-        ctx.save();ctx.translate(0,h);ctx.rotate(-Math.PI/2);
-        fold(ctx,h,w,p,leaf.name);ctx.restore();
+        // Uncover from the side on wide screens and from the top on stacked covers.
+        ctx.save();
+        if(narrow.matches){
+          ctx.translate(w,h);ctx.rotate(Math.PI);
+          fold(ctx,w,h,p,leaf.name);
+        }else{
+          ctx.translate(0,h);ctx.rotate(-Math.PI/2);
+          fold(ctx,h,w,p,leaf.name);
+        }
+        ctx.restore();
       }else if(!leaf.continuous)fold(ctx,w,h,p,leaf.name);
 
     }

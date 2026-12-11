@@ -192,67 +192,6 @@
   $('.plant-button').addEventListener('click',e=>{
     const r=field.getBoundingClientRect();plant(e.detail?e.clientX:r.left+r.width*.62,e.detail?e.clientY:r.top+r.height*.5);
   });
-  const cover=$('#home'), lid=$('.blink img'), flower=$('.flower-tug');
-  const portrait=$('.portrait');
-  let blinkTimer=0, blinkAnimation=null, petalAnimation=null, heroVisible=false, arrivalBlinkAt=0;
-  let portraitReady=false, coverLimit=cover.clientHeight*.55, withinCover=scrollY<coverLimit;
-  function loadBlink(){
-    if(portraitReady&&heroVisible&&withinCover&&!motion.matches&&!lid.hasAttribute('src')){
-      lid.src=lid.dataset.src;
-    }
-  }
-  portrait.decode().then(()=>{
-    requestAnimationFrame(()=>{portraitReady=true;loadBlink();});
-  }).catch(()=>{});
-  function canBlink(){
-    return heroVisible&&withinCover&&!document.hidden&&!dialog.open&&!motion.matches
-      &&!('returning' in document.documentElement.dataset)&&lid.naturalWidth;
-  }
-  function scheduleBlink(delay){
-    clearTimeout(blinkTimer);
-    if(!canBlink())return;
-    blinkTimer=setTimeout(()=>{
-      if(!canBlink())return;
-      arrivalBlinkAt=0;
-      const sequence=[0,2,5,8,9,9,9,8,6,4,2,0];
-      const patch=lid.parentElement;
-      patch.dataset.blinking='';
-      blinkAnimation=lid.animate(sequence.map(n=>({transform:'translateY(-'+n*10+'%)',easing:'steps(1,end)'})),{duration:384});
-      blinkAnimation.finished.then(()=>delete patch.dataset.blinking,()=>delete patch.dataset.blinking);
-      scheduleBlink(3400+Math.random()*1700);
-    },delay);
-  }
-  function resetBlink(){
-    clearTimeout(blinkTimer);blinkAnimation?.cancel();petalAnimation?.cancel();loadBlink();scheduleBlink(1050);
-  }
-  new IntersectionObserver(([entry])=>{
-    if(heroVisible===entry.isIntersecting)return;
-    heroVisible=entry.isIntersecting;resetBlink();
-  },{threshold:.08}).observe(cover);
-  function updateCover(){
-    const inView=scrollY<coverLimit;
-    if(inView===withinCover)return;
-    withinCover=inView;resetBlink();
-  }
-  new ResizeObserver(()=>{coverLimit=cover.clientHeight*.55;updateCover();}).observe(cover);
-  addEventListener('scroll',updateCover,{passive:true});
-  cover.addEventListener('cover-return-start',resetBlink);
-  cover.addEventListener('cover-return-end',event=>{
-    resetBlink();
-    if(!event.detail.arrived||motion.matches||document.hidden)return;
-    heroVisible=true;
-    petalAnimation=flower.animate([
-      {opacity:0,transform:'none'},
-      {opacity:1,transform:'translate(1.25px,.7px) rotate(1.35deg)',offset:.33},
-      {opacity:1,transform:'translate(-.33px,.35px) rotate(-.45deg)',offset:.64},
-      {opacity:0,transform:'none'}
-    ],{duration:460,easing:'ease-in-out'});
-    arrivalBlinkAt=performance.now()+185;
-    scheduleBlink(185);
-  });
-  lid.addEventListener('load',()=>scheduleBlink(arrivalBlinkAt?Math.max(0,arrivalBlinkAt-performance.now()):1050));
-  new MutationObserver(resetBlink).observe(dialog,{attributes:true,attributeFilter:['open']});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause();resetBlink();});
-  motion.addEventListener('change',resetBlink);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clip?.pause();});
   addEventListener('hashchange',route);route();
 })();

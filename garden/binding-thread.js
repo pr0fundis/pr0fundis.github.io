@@ -3,7 +3,6 @@ const bindingThread = {
   silk: '#ca596f',
   glint: '#ecab96',
   edge(width,gutter) {return width-gutter*.47;},
-  flower(photo) {return {x:photo.left+photo.width*.875,y:photo.top+photo.height*.155};},
   trim(section,retained=1) {
     if(retained>=1)section.style.removeProperty('--silk-trim');
     else section.style.setProperty('--silk-trim',(100*(1-retained)).toFixed(2)+'%');
@@ -11,7 +10,7 @@ const bindingThread = {
 
   mount(home,works,studio,sampler) {
     const binding=this;
-    const portrait=home.querySelector('.portrait');
+    const pin=home.querySelector('.cover-pin');
     const hoop=studio.querySelector('.hoop');
     const band=sampler.querySelector('.sampler-band');
     const leaves=[home,works,studio,sampler].map(section=>{
@@ -35,12 +34,11 @@ const bindingThread = {
       let first=0;
       ctx.beginPath();
       if(section===home){
-        const flower=binding.flower(portrait.getBoundingClientRect());
-        const a=Math.min(w-10,flower.x-box.left), b=flower.y-box.top;
-        first=Math.min(h-35,Math.max(46,b+Math.min(128,h*.17)));
-        // Short tacks pin the silk to the portrait at the right side of the hair.
-        ctx.moveTo(a,b+4);
-        ctx.bezierCurveTo(a+12,b+28,x-7,b+38,x,first);
+        const anchor=pin.getBoundingClientRect();
+        const a=anchor.left+anchor.width/2-box.left, b=anchor.top+anchor.height/2-box.top;
+        first=Math.min(h-16,b+68);
+        ctx.moveTo(a,b);
+        ctx.bezierCurveTo(a+14,b-9,x,b-2,x,first);
       }else{
         ctx.moveTo(x,0);
       }
@@ -79,9 +77,9 @@ const bindingThread = {
       }
     }
     const observer=new ResizeObserver(entries=>{
-      for(const entry of entries)draw(leaves.find(leaf=>leaf.section===entry.target));
+      for(const entry of entries)draw(leaves.find(leaf=>leaf.section===entry.target) ?? leaves[0]);
     });
     for(const leaf of leaves)observer.observe(leaf.section);
-    portrait.addEventListener('load',()=>draw(leaves[0]),{once:true});
+    observer.observe(pin.parentElement);
   }
 };

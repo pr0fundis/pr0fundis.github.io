@@ -74,7 +74,7 @@
       if(retained===1)delete home.dataset.threadStowed;
     }
     if(!reduce.matches){
-      const cover=entry(works.getBoundingClientRect().top,height);
+      const cover=entry(works.getBoundingClientRect().top,Math.min(height,home.offsetHeight));
       const studioEntry=entry(box.top,height);
       const end=entry(aboutBox.top,height);
       setProgress(home,'--cover-turn',cover);
@@ -82,7 +82,6 @@
       setProgress(loom,'--paper-fold',Math.sin(Math.PI*studioEntry));
       setProgress(studio,'--entry',studioEntry);
       setProgress(loom,'--roll-fold',Math.sin(Math.PI*end));
-      setProgress(about,'--entry',end);
       if(!pinned()) setProgress(sampler,'--entry',entry(sampler.getBoundingClientRect().top,height));
     }
     if(!pinned()){

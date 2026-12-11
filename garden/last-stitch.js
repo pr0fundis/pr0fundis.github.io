@@ -1,10 +1,8 @@
 function bindLastStitch(about) {
   const canvas=about.querySelector('.last-stitch');
   const ctx=canvas.getContext('2d');
-  const footer=about.querySelector('footer');
-  const wordmark=footer.firstElementChild;
+  const pin=about.querySelector('.end-pin');
   if(!ctx)return ()=>{};
-  const margin=()=>wordmark.getBoundingClientRect().left-about.getBoundingClientRect().left;
   const clamp=n=>Math.max(0,Math.min(1,n));
   const mix=(a,b,t)=>a+(b-a)*t;
 
@@ -21,9 +19,10 @@ function bindLastStitch(about) {
         points.push({x,y,distance:previous.distance+Math.hypot(x-previous.x,y-previous.y)});
       }
     }
-    curve(right+11,endY*.16,right-8,endY*.32,right,endY*.55);
-    curve(right+10,endY*.79,right-6,endY*.99,right-39,endY);
-    curve(mix(right,endX,.31),endY+5,mix(right,endX,.71),endY-4,endX,endY);
+    const corner=Math.max(4,endY-18);
+    curve(right,corner*.28,right,corner*.74,right,corner);
+    curve(right,corner+13,right-11,endY-2,right-25,endY-2);
+    curve(mix(right,endX,.43),endY-4,mix(right,endX,.83),endY-7,endX,endY);
     return points;
   }
 
@@ -32,10 +31,10 @@ function bindLastStitch(about) {
     if(box.top>viewportHeight && !reduced)return;
     const width=canvas.clientWidth,height=canvas.clientHeight;
     if(!width || !height)return;
-    const brand=wordmark.getBoundingClientRect();
-    const endX=Math.min(brand.right-box.left+20,width*.66);
-    const endY=footer.offsetTop+1;
-    const gutter=margin();
+    const hole=pin.getBoundingClientRect();
+    const endX=hole.left+hole.width/2-box.left;
+    const endY=hole.top+hole.height/2-box.top;
+    const gutter=parseFloat(getComputedStyle(about).paddingLeft);
     const key=[width,height,endX.toFixed(1),endY.toFixed(1),gutter,devicePixelRatio].join('/');
     if(key!==geometry){
       const dpr=Math.min(devicePixelRatio,1.5);
@@ -45,10 +44,10 @@ function bindLastStitch(about) {
       geometry=key;lastProgress=-1;
     }
     const visible=Math.max(0,Math.round(viewportHeight-box.top));
-    const vertical=Math.max(1,endY+22);
+    const vertical=Math.max(1,endY-16);
     const normal=reduced?1:visible<vertical
       ? .68*visible/vertical
-      : .68+.32*clamp((visible-vertical)/29);
+      : .68+.32*clamp((visible-vertical)/62);
     const p=override??normal;
     draw.progress=p;
     if(p===lastProgress)return;
@@ -68,21 +67,29 @@ function bindLastStitch(about) {
     ctx.strokeStyle=bindingThread.silk;ctx.lineWidth=2.3;ctx.stroke();
     ctx.strokeStyle=bindingThread.glint;ctx.lineWidth=.7;ctx.setLineDash([1.2,4]);ctx.stroke();ctx.setLineDash([]);
 
+    // The same short tacks hold the red thread against the cover and the cloth edge.
+    ctx.beginPath();
+    for(let j=7;j<36&&points[j].distance<distance-5;j+=7){
+      const tack=points[j];
+      ctx.moveTo(tack.x-3.8,tack.y+2);ctx.lineTo(tack.x+3.8,tack.y-2);
+    }
+    ctx.strokeStyle='#bc696c';ctx.lineWidth=.95;ctx.stroke();
+
     const finish=clamp((p-.88)/.12);
     if(finish>0){
       // A loose loop tightens into the knot beside the signature.
-      const loop=mix(21,4,finish);
+      const loop=mix(12,3,finish);
       ctx.beginPath();ctx.moveTo(x,y);
       ctx.bezierCurveTo(x-loop*1.5,y-loop*1.4,x+loop*.8,y-loop*1.6,x,y);
       ctx.bezierCurveTo(x-loop*.75,y+loop,x+loop,y+loop*.9,x,y);
       ctx.strokeStyle='#dd8892';ctx.lineWidth=1.45;ctx.globalAlpha=Math.min(1,finish/.18);ctx.stroke();ctx.globalAlpha=1;
     }
-    if(p<1){
+    if(p<.97){
       ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(next.y-prev.y,next.x-prev.x));
       ctx.globalAlpha=1-finish;
-      ctx.beginPath();ctx.moveTo(-29,0);ctx.lineTo(3,0);
+      ctx.beginPath();ctx.moveTo(-19,0);ctx.lineTo(2,0);
       ctx.strokeStyle='#f2d9c5';ctx.lineWidth=1.65;ctx.stroke();
-      ctx.beginPath();ctx.ellipse(-27,0,2.8,1.15,0,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.ellipse(-17,0,2.3,1.05,0,0,Math.PI*2);ctx.stroke();
       ctx.restore();
     }
   };

@@ -4,9 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100d11"><meta name="description" content="深处花房，一本会开花的个人作品集。用三枝绣花收藏游戏、短片和离线工具。">
 <title>深处花房 · 花间作品集</title>
-<link rel="icon" href="garden/favicon.png"><link rel="preload" as="image" href="garden/portrait.webp"><link rel="stylesheet" href="garden/site.css?v=14">
+<link rel="icon" href="garden/favicon.png"><link rel="stylesheet" href="garden/site.css?v=15">
 <link rel="stylesheet" href="garden/folio.css?v=13">
-<script src="garden/flower-turn.js?v=5" defer></script><script src="garden/evidence-thread.js" defer></script><script src="garden/site.js?v=13" defer></script><script src="garden/stitch-patterns.js?v=13" defer></script><script src="garden/stitch-fold.js?v=13" defer></script><script src="garden/embroidery.js?v=13" defer></script><script src="garden/binding-thread.js?v=10" defer></script><script src="garden/last-stitch.js?v=9" defer></script><script src="garden/return-home.js?v=13" defer></script><script src="garden/chapters.js?v=13" defer></script><script src="garden/sampler-stitch.js" defer></script>
+<link rel="stylesheet" href="garden/bookends.css">
+<script src="garden/flower-turn.js?v=5" defer></script><script src="garden/evidence-thread.js" defer></script><script src="garden/site.js?v=14" defer></script><script src="garden/stitch-patterns.js?v=13" defer></script><script src="garden/stitch-fold.js?v=13" defer></script><script src="garden/embroidery.js?v=13" defer></script><script src="garden/binding-thread.js?v=11" defer></script><script src="garden/last-stitch.js?v=10" defer></script><script src="garden/return-home.js?v=14" defer></script><script src="garden/chapters.js?v=14" defer></script><script src="garden/sampler-stitch.js" defer></script><script src="garden/cover-eye.js" defer></script>
 </head>
 <body>
 
@@ -17,14 +18,18 @@
 </header>
 <main>
 <section id="home" class="hero" aria-labelledby="hero-title">
-<div class="portrait-frame" aria-hidden="true"><img class="portrait" src="garden/portrait.webp" width="1536" height="1024" alt="" fetchpriority="high"><span class="flower-tug"></span><span class="blink"><img data-src="garden/blink-strip.webp" fetchpriority="low" width="640" height="2940" alt=""></span></div>
-<div class="hero-shade"></div>
-<div class="hero-copy"><p class="eyebrow"><span></span>个人创作手记</p>
-<h1 id="hero-title" tabindex="-1">花间<br><em>作品集</em><b>。</b></h1>
-<p class="hero-lead">我用代码做游戏、拍短片，也做离线工具。<br class="desk">每枝绣花里，都藏着一件作品。</p>
-<a class="hero-link" href="#works">翻开作品花谱 <span aria-hidden="true">↓</span></a>
+<div class="hero-copy">
+<h1 id="hero-title" tabindex="-1">花间<br><em>作品集</em></h1>
+<p class="hero-lead">游戏、短片和离线工具，<br>各绣成一枝花。</p>
+<a class="hero-link" href="#works">翻开花谱 <span aria-hidden="true">↓</span></a>
 </div>
-<div class="hero-stamp" aria-hidden="true">花<br>房</div>
+<figure class="eye-sampler">
+<div class="eye-cloth" aria-hidden="true">
+<canvas class="cover-eye" width="840" height="520"></canvas>
+<i class="cover-pin"></i>
+</div>
+<figcaption><span>虞美人 · 放射针</span><button type="button" class="eye-blink" hidden>眨一下</button></figcaption>
+</figure>
 </section>
 <section id="works" class="paper" aria-labelledby="works-title">
 <div class="section-heading"><div><p class="eyebrow"><span></span>第一章 · 作品</p><h2 id="works-title">作品花谱<span>。</span></h2></div>
@@ -63,10 +68,22 @@
 <article class="sample study osmanthus"><img loading="lazy" src="garden/osmanthus.webp" alt="金桂与深绿叶片的丝线绣样"><span>桂花</span><small>金色花粒 · 打籽针</small></article>
 <div class="sample empty-sample"><div class="empty-cloth" aria-hidden="true"></div><span>空样位</span><small>留给下一件作品</small></div>
 <div class="sample empty-sample"><div class="empty-cloth" aria-hidden="true"></div><span>空样位</span><small>留给未来的花</small></div></div></div></section></div></div>
-<section id="about" class="about paper" aria-labelledby="about-title"><p class="eyebrow"><span></span>终章 · 花房主人</p>
-<div class="about-grid"><h2 id="about-title">关于我<span>。</span></h2><div><p class="about-intro">我喜欢把一个念头，<br>做到能玩、能看、能用。</p><p>我关心招架的那一拍、铃响前的停顿，还有一个工具离线时是否仍然好用。</p>
-<div class="contact"><a href="https://github.com/pr0fundis" target="_blank" rel="noopener">我的代码主页 ↗</a><a href="mailto:lililililili68688@gmail.com">写封信 ↗</a></div></div></div>
-<canvas class="last-stitch" aria-hidden="true"></canvas><footer><a href="#home">深处花房</a><a href="#home">回到开头 ↑</a></footer></section>
+<section id="about" class="about paper" aria-labelledby="about-title">
+<div class="about-grid">
+<div class="colophon">
+<h2 id="about-title">关于我</h2>
+<p class="about-intro">我写游戏、拍代码短片，也做离线工具。</p>
+<div class="contact"><a href="https://github.com/pr0fundis" target="_blank" rel="noopener">GitHub ↗</a><a href="mailto:lililililili68688@gmail.com">写信 ↗</a></div>
+</div>
+<figure class="end-label">
+<i class="end-pin" aria-hidden="true"></i>
+<img src="garden/poppy.webp" width="517" height="953" loading="lazy" decoding="async" alt="">
+<figcaption>深处花房</figcaption>
+</figure>
+</div>
+<canvas class="last-stitch" aria-hidden="true"></canvas>
+<footer><a class="return-link" href="#home">回到开头 <span aria-hidden="true">↑</span></a></footer>
+</section>
 </main>
 <dialog id="project" aria-labelledby="project-title"><div class="project-nav"><span>深处花房 / 作品花谱</span><button type="button" class="close">合上作品 <b>×</b></button></div>
 <div class="project-intro"><div class="flower-field"><button class="plant-button" aria-label="在画布中央种花"></button><div class="marks" aria-hidden="true"></div><img class="project-flower" alt="" draggable="false"><span class="plant-hint">点空白处种花</span></div>

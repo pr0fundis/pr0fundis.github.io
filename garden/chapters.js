@@ -120,6 +120,14 @@
     works.classList.add('on-shelf');observer.disconnect();
   },{threshold:.12}).observe(works);
   new ResizeObserver(queue).observe(about);
-  bindReturnHome(about,home,reduce,drawLastStitch,value=>{endingOverride=value;queue();});
+  function returnStops(){
+    const top=element=>element.getBoundingClientRect().top+scrollY;
+    const horizontal=pinned();
+    return {
+      pinned:horizontal,
+      stops:{sampler:horizontal?samplerStart():top(sampler),studio:top(horizontal?loom:studio),works:top(works)}
+    };
+  }
+  bindReturnHome(about,home,reduce,drawLastStitch,value=>{endingOverride=value;queue();},returnStops);
   measure();paint();
 })();

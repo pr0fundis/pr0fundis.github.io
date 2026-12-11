@@ -149,7 +149,52 @@
   }
   const outlineTime=1200, sewTime=5050, end=outlineTime+sewTime;
   let time=0,drawn=0,last=0,raf=0,visible=false,paused=reduced.matches;
+  const studio=document.querySelector('#studio');
+  const choices=[...studio.querySelectorAll('[data-pattern]')];
+
+  let poppyDraft=null;
+  function drawPoppy(){
+    const {cloth:art,tracing,frame,cells,scale,finish}=poppyPattern;
+    const count=Math.floor(Math.min(1,Math.max(0,time-outlineTime)/sewTime)*cells.length);
+    if(count<drawn){
+      cloth.clearRect(0,0,canvas.width,canvas.height);drawn=0;
+    }
+    for(;drawn<count;drawn++){
+      const {x,y,w,h}=cells[drawn];
+      const left=Math.round(x*scale),top=Math.round(y*scale);
+      cloth.drawImage(art,x,y,w,h,frame.x+left,frame.y+top,
+        Math.round((x+w)*scale)-left,Math.round((y+h)*scale)-top);
+    }
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(!poppyDraft){
+      // Keep the tracing's filter off the per-frame needle loop.
+      poppyDraft=document.createElement('canvas');
+      poppyDraft.width=canvas.width;poppyDraft.height=canvas.height;
+      const draft=poppyDraft.getContext('2d');
+      draft.filter='brightness(1.65) drop-shadow(0 0 .67px #c9b39090)';
+      draft.drawImage(tracing,frame.x,frame.y,frame.width,frame.height);
+    }
+    ctx.drawImage(poppyDraft,0,0);
+    ctx.drawImage(backing,0,0);
+    if(time<outlineTime){
+      const t=time/outlineTime;
+      const y=frame.y+frame.height*(.94-.69*t);
+      const x=frame.x+frame.width*(.43+.07*Math.sin(Math.PI*t));
+      if(time>0)needleAt(x,y,(time%170)/170,pattern.thread);
+    }else if(count<cells.length){
+      const {x,y,phase}=cells[count];
+      const silk=phase===0?'#9c9b69':phase===7?'#e3bf7e':pattern.thread;
+      needleAt(frame.x+(x+4)*scale,frame.y+(y+4)*scale,(time%170)/170,silk);
+    }
+    setStage(time<outlineTime?0:count<finish?1:2);
+  }
+  function setStage(stage){
+    stages.forEach((el,i)=>el.classList.toggle('on',i===stage));
+  }
   function draw(){
+    if(pattern===patterns.poppy&&poppyPattern.cloth.naturalWidth&&poppyPattern.tracing.naturalWidth){
+      drawPoppy();return;
+    }
     const count=Math.min(stitches.length,Math.floor(Math.max(0,time-outlineTime)/sewTime*stitches.length));
     if(count<drawn){cloth.clearRect(0,0,canvas.width,canvas.height);drawn=0;}
     for(;drawn<count;drawn++)sew(stitches[drawn],drawn);
@@ -171,8 +216,7 @@
       ctx.drawImage(backing,0,0);
       if(count<stitches.length){const s=stitches[count];needleAt(...s.a,(time%160)/160,s.color);}
     }
-    const stage=time<outlineTime?0:count<pollenStart?1:2;
-    stages.forEach((el,i)=>el.classList.toggle('on',i===stage));
+    setStage(time<outlineTime?0:count<pollenStart?1:2);
   }
   function tick(now){
     time=Math.min(end,time+(last?Math.min(90,now-last):0));
@@ -183,7 +227,7 @@
   function sync(){
     cancelAnimationFrame(raf);last=0;
     button.textContent=time===end?'重看刺绣':paused?'继续刺绣':'暂停刺绣';
-    if(time<end&&visible&&!document.hidden&&!dialog.open&&!paused)raf=requestAnimationFrame(tick);
+    if(time<end&&visible&&!document.hidden&&!dialog.open&&!paused&&!studio.hasAttribute('data-tracing'))raf=requestAnimationFrame(tick);
   }
   button.onclick=()=>{
     if(time===end){time=0;paused=false;draw();}
@@ -191,11 +235,10 @@
     sync();
   };
   function preference(){paused=reduced.matches;time=paused?end:0;draw();sync();}
-  const studio=document.querySelector('#studio');
-  const choices=[...studio.querySelectorAll('[data-pattern]')];
   for(const choice of choices)choice.onclick=()=>{
     if(choice.getAttribute('aria-pressed')==='true')return;
     const key=choice.dataset.pattern;
+    studio.dataset.stitchPattern=key;
     pattern=patterns[key];build(pattern);
     cloth.clearRect(0,0,canvas.width,canvas.height);drawn=0;
     choices.forEach(el=>el.setAttribute('aria-pressed',String(el===choice)));
@@ -203,7 +246,20 @@
     studio.querySelector('.sewing-note').textContent=pattern.note;
     canvas.setAttribute('aria-label',pattern.title+'刺绣');
     preference();
+    studio.dispatchEvent(new Event('stitch-pattern-change'));
   };
+  studio.dataset.stitchPattern='poppy';
+  studio.addEventListener('stitch-fold-change',()=>{
+    if(studio.hasAttribute('data-tracing')&&pattern===patterns.poppy&&!paused){
+      time=0;draw();
+    }
+    sync();
+  });
+  for(const image of [poppyPattern.cloth,poppyPattern.tracing])image.addEventListener('load',()=>{
+    if(pattern===patterns.poppy&&poppyPattern.cloth.naturalWidth&&poppyPattern.tracing.naturalWidth){
+      cloth.clearRect(0,0,canvas.width,canvas.height);drawn=0;draw();
+    }
+  });
   build(pattern);
   new IntersectionObserver(([e])=>{visible=e.intersectionRatio>=.35;sync();},{threshold:[0,.35]}).observe(canvas);
   new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});

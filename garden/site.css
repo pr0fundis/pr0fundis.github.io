@@ -183,3 +183,30 @@
   background:url("portrait.webp") center/100% 100% no-repeat;
   mask-image:radial-gradient(ellipse 5% 6% at 87.5% 15.5%,#000 60%,transparent);
 }
+
+.poppy-slip{display:none}
+.poppy-transfer {
+  position:fixed;left:0;top:0;width:517px;height:953px;z-index:5;
+  transform-origin:0 0;pointer-events:none;
+}
+.poppy-transfer img {
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;
+  transform:scaleX(calc(1 - var(--poppy-turn,0) * .11));
+}
+.poppy-transfer img:first-child {
+  clip-path:inset(0 0 calc(100% * var(--poppy-ink,0)) 0);
+}
+.poppy-transfer img:last-child {
+  clip-path:inset(calc(100% * (1 - var(--poppy-ink,0))) 0 0 0);
+  filter:brightness(1.65) drop-shadow(0 0 1px #c9b39090);
+}
+.poppy-fold-source,#studio[data-tracing] .sewing canvas{visibility:hidden}
+@media ((max-width:550px) or (max-height:625px)) and (prefers-reduced-motion:no-preference){
+  .poppy-slip{
+    display:grid;place-items:center;width:72px;height:88px;margin:17px auto -22px;
+    background:linear-gradient(90deg,#eee2cd70,#fff6e680,#d8c8ac3d);
+    border:1px dashed #a678705e;border-radius:1px;
+  }
+  .poppy-slip img{width:40px;height:74px;object-fit:contain}
+  .poppy-slip:has(.poppy-fold-source){border-color:transparent;background:none}
+}

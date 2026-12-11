@@ -8,6 +8,7 @@
   const works = document.querySelector('#works');
   const about = document.querySelector('#about');
   const drawLastStitch=bindLastStitch(about);
+  const drawPoppyFold=bindPoppyFold(works,studio,reduce);
   const reel = document.querySelector('.sample-reel');
   const prev = document.querySelector('.reel-prev'), next = document.querySelector('.reel-next');
   const loomWindow = loom.querySelector('.loom-window');
@@ -85,7 +86,8 @@
       if(!pinned()) setProgress(sampler,'--entry',entry(sampler.getBoundingClientRect().top,height));
     }
     if(!pinned()){
-      studio.style.transform='';sampler.style.transform='';studio.inert=false;sampler.inert=false;return;
+      studio.style.transform='';sampler.style.transform='';studio.inert=false;sampler.inert=false;
+      drawPoppyFold(box.top,height);return;
     }
     const reveal = loomWindow.offsetHeight;
     const t=Math.max(0,Math.min(1,-box.top/reveal));
@@ -98,6 +100,7 @@
     // one horizontal pixel, until normal document scrolling reveals the next chapter.
     pageOffset=Math.max(0,Math.min(travel, -box.top-reveal));
     if(Math.abs(reel.scrollLeft-pageOffset)>.5)reel.scrollLeft=pageOffset;
+    drawPoppyFold(box.top,height);
   }
   function queue(){if(!queued){queued=true;requestAnimationFrame(paint);}}
   function measure(){
@@ -107,6 +110,10 @@
   }
   new ResizeObserver(measure).observe(reel);
   window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);
+  studio.addEventListener('stitch-pattern-change',queue);
+  new MutationObserver(queue).observe(document.querySelector('#project'),{attributes:true,attributeFilter:['open']});
+  const prep=b=>{if(!b.complete)b.addEventListener('load',queue,{once:true});};
+  prep(poppyPattern.cloth);prep(poppyPattern.tracing);
   reduce.addEventListener('change',queue);layout.addEventListener('change',queue);
   function alignChapter(id,behavior){
     const top=id==='sampler'?samplerStart():scrollY+loom.getBoundingClientRect().top;

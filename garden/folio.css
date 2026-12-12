@@ -207,3 +207,31 @@
   #project .flow b {font-size:22px}
   #project .flow p {font-size:14px}
 }
+
+/* A tracing in the weave behind the finished specimen. */
+#project[data-flower="iris"] {--draft:url("iris-drawing.webp")}
+#project[data-flower="poppy"] {--draft:url("poppy-drawing.webp")}
+#project[data-flower="magnolia"] {--draft:url("magnolia-drawing.webp")}
+#project .flower-field::before,#project .flower-field::after {
+  content:"";position:absolute;pointer-events:none;
+}
+#project .flower-field::before {
+  inset:0;background:url("velvet.webp") repeat center / 240px;
+  opacity:.32;mix-blend-mode:soft-light;
+}
+#project .flower-field::after {
+  z-index:-1;inset:-14% -16% -34% 35%;
+  background:var(--draft) center / contain no-repeat;
+  transform:rotate(12deg);opacity:.18;filter:brightness(1.85);
+}
+#project .project-flower {filter:drop-shadow(0 14px 18px #0005)}
+#project .project-nav {color:var(--accent)}
+#project .evidence-jump {box-shadow:inset 0 0 0 3px var(--scene)}
+#project .project-copy .eyebrow {color:var(--accent)}
+@media(max-width:780px) {
+  #project .flower-field {isolation:isolate}
+  #project .flower-field::before,#project .flower-field::after {
+    mask-image:linear-gradient(black 72%,transparent);
+  }
+  #project .flower-field::after {inset:-16% -14% -49% 0;opacity:.23}
+}

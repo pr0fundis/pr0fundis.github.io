@@ -5,11 +5,14 @@
   const context=canvas.getContext('2d');
   if(!context)return;
 
-  const width=canvas.width, height=canvas.height;
+  const width=840, height=560;
+  const density=canvas.clientWidth*devicePixelRatio>880?1.75:1.25;
+  canvas.width=width*density;canvas.height=height*density;
+  context.scale(density,density);
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const dialog=document.querySelector('#project');
-  const centerX=width*.503, centerY=height*.49;
-  const tilt=.091, cosine=Math.cos(tilt), sine=Math.sin(tilt);
+  const centerX=width*.5, centerY=height*.5;
+  const size=.89, tilt=.068, cosine=Math.cos(tilt), sine=Math.sin(tilt);
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   const smooth=n=>{n=clamp(n,0,1);return n*n*(3-2*n);};
   let seed=8899;
@@ -17,10 +20,12 @@
     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
     return seed/4294967296;
   }
-  function layer(w=width,h=height){
+  function layer(w=width,h=height,dpr=density){
     const surface=document.createElement('canvas');
-    surface.width=w;surface.height=h;
-    return surface.getContext('2d');
+    surface.width=w*dpr;surface.height=h*dpr;
+    const ctx=surface.getContext('2d');
+    ctx.scale(dpr,dpr);
+    return ctx;
   }
   function radial(ctx,x,y,size,stops){
     const fill=ctx.createRadialGradient(x,y,0,x,y,size);
@@ -28,107 +33,23 @@
     return fill;
   }
 
-  // Couched gold thread, radiating away from the lids. Cache the fixed embroidery.
-  const cloth=layer();
-  const tau=Math.PI*2;
-  function stitch(ctx,x,y,u,v,color,weight=1){
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);
-    ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();
-  }
   function knot(ctx,x,y,r,color){
-    ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=color;ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
   }
-  function fleuron(x,y,r){
-    cloth.save();cloth.translate(x,y);
-    for(let i=0;i<8;i++){
-      cloth.rotate(Math.PI/4);
-      const length=i%2?r:r*.48;
-      cloth.beginPath();cloth.moveTo(-r*.12,0);cloth.lineTo(0,length);
-      cloth.lineTo(r*.12,0);cloth.fillStyle=i%2?'#f3c58b':'#ce7e54';cloth.fill();
-    }
-    knot(cloth,0,0,r*.15,'#fff0c5');
-    cloth.restore();
+  const irisRadius=174,iris=new Image();
+  const satin=layer(700,280);
+  // Long ivory fibres catch light at slightly different points along the fold.
+  for(let i=0;i<1450;i++){
+    const x=random()*700,lean=28*(x/350-1);
+    satin.beginPath();satin.moveTo(x,0);
+    satin.quadraticCurveTo(x+lean,130,x-lean*.18,280);
+    satin.strokeStyle=i%2?'#fff7c8':'#6b3b1b';
+    satin.globalAlpha=.04+random()*.14;
+    satin.lineWidth=.35+random()*.85;satin.stroke();
   }
-  cloth.lineCap='round';
-  cloth.save();
-  cloth.translate(centerX,centerY);cloth.rotate(tilt);
-  for(const side of [-1,1]){
-    for(let i=-53;i<=53;i++){
-      const a=i*Math.PI/110, u=Math.sin(a), v=Math.cos(a);
-      const x=u*347, y=side*(v**1.55)*143;
-      const length=(i%5===0?80:i%2?32:56)*(.63+random()*.43);
-      const dx=u*length*.72, dy=side*v*length;
-      const gold=i%5===0;
-      stitch(cloth,x,y,x+dx,y+dy,gold?'#ce8a5e':i%2?'#793935':'#aa5b43',gold?1.6:1);
-      stitch(cloth,x+dx*.38,y+dy*.38,x+dx*.73,y+dy*.73,gold?'#ffe2a4':'#c87b5877',1.05);
-      if(gold)knot(cloth,x+dx*1.09,y+dy*1.09,2.25,'#edba7f');
-      for(let j=0;j<18;j++){
-        const t=random()*1.7-.25;
-        const px=x+t*dx+(random()-.5)*17, py=y+t*dy+(random()-.5)*18;
-        cloth.fillStyle=random()<.8?'#b263444a':'#ffc48566';
-        cloth.fillRect(px,py,random()*3+.6,1.1);
-      }
-    }
-    cloth.beginPath();cloth.moveTo(-365,0);
-    cloth.bezierCurveTo(-196,side*224,135,side*202,358,6);
-    cloth.strokeStyle='#b47a56';cloth.lineWidth=1.3;cloth.setLineDash([1,6]);cloth.stroke();cloth.setLineDash([]);
-  }
-  cloth.restore();
-  for(const [x,y,r] of [[171,92,13],[604,61,9],[732,128,15],[109,345,9],[240,431,16],[671,438,11],[547,488,6]])fleuron(x,y,r);
-  // Two hairline stems carry paired satin-stitch leaves along the bias.
-  function sprig(x,y,angle,length){
-    cloth.save();cloth.translate(x,y);cloth.rotate(angle);
-    cloth.beginPath();cloth.moveTo(0,0);cloth.quadraticCurveTo(length*.52,-29,length,0);
-    cloth.strokeStyle='#d49c67';cloth.lineWidth=1.6;cloth.stroke();
-    for(let i=0;i<11;i++){
-      const t=i/12, dir=i%2?1:-1;
-      cloth.save();cloth.translate(length*t,-58*t*(1-t));cloth.rotate(dir*(.79-t*.32)+(.45*t-.21));
-      const len=(.75+random()*.39)*(49-21*t);
-      for(let j=0;j<31;j++){
-        const p=j/31, size=Math.sin(Math.PI*p)**.85*len*.19;
-        const vein=len*.11*Math.sin(p*3.8);
-        for(const s of [-1,1]){
-          const light=33+random()*15+10*Math.sin(p*6)+s*9;
-          stitch(cloth,len*p,vein,len*p+size*.88,vein+s*size,'hsl('+(34+p*8)+' 40% '+light+'%)',1.45);
-        }
-      }
-      cloth.restore();
-    }
-    knot(cloth,length,0,4,'#e75a41');
-    cloth.restore();
-  }
-  sprig(61,226,-.97,138);
-  sprig(784,305,2.21,133);
-
-  // Multiple lobes of satin stitches, a dark frilled throat and individual pollen knots.
-  const irisRadius=174, iris=layer(irisRadius*2,irisRadius*2);
-  iris.translate(irisRadius,irisRadius);
-  knot(iris,0,0,irisRadius,'#240c12');
-  iris.lineCap='round';
-  for(let i=0;i<1500;i++){
-    const a=tau*i/1500, x=Math.cos(a), y=Math.sin(a);
-    const fold=Math.sin(8*a+.64*Math.cos(3*a));
-    const outer=156+7*fold+3*Math.sin(31*a)+random()*6;
-    const inner=78+5*Math.cos(14*a)+random()*12;
-    const curl=.083*Math.sin(4*a)+.03*random();
-    const shine=9*fold+4*Math.sin(a*27)+random()*11+4*Math.cos(75*a);
-    const dye=iris.createLinearGradient(inner*x,inner*y,outer*x,outer*y);
-    for(const [t,h,l] of [[0,344,11],[.22,353,25],[.49,4,44],[.64,8,49],[.87,1,34],[1,13,57]])
-      dye.addColorStop(t,'hsl('+h+' 78% '+(l+shine)+'%)');
-    iris.beginPath();iris.moveTo(inner*x,inner*y);
-    iris.quadraticCurveTo(124*Math.cos(a+curl),124*Math.sin(a+curl),outer*x,outer*y);
-    iris.strokeStyle=dye;iris.lineWidth=1.6;iris.stroke();
-    if(i%5===0){iris.strokeStyle='#ffe7b567';iris.lineWidth=.69;iris.stroke()}
-  }
-  for(let i=0;i<134;i++){
-    const a=i*2.39996,x=Math.cos(a),y=Math.sin(a),r=76+random()*26;
-    stitch(iris,52*x,52*y,r*x,r*y,i%3?'#ba6237':'#f3af4e',1.1);
-    knot(iris,r*x,r*y,1.3+random()*2.2,i%4?'#efac4a':'#ffe9ae');
-    knot(iris,r*x-.55,r*y-.85,1,'#ffecbf');
-  }
-
+  satin.globalAlpha=1;
   // Build one small type tile and repeat it instead of rasterizing 23,000 glyphs.
-  const screen=layer(120,120);
+  const screen=layer(120,120,1);
   screen.fillStyle='#160a0e';
   screen.fillRect(0,0,120,120);
   screen.globalCompositeOperation='destination-out';
@@ -137,7 +58,8 @@
   for(let y=0;y<120;y+=6)for(let x=0;x<120;x+=5)
     screen.fillText(glyphs[Math.floor(random()*glyphs.length)],x,y);
   const weave=context.createPattern(screen.canvas,'repeat');
-  const scene=layer(), tear=layer();
+  const scene=layer();
+  let tear;
   let gazeX=0,gazeY=0,pupil=1,aimX=0,aimY=0,aimPupil=1;
   let lastTime=0,frame=0,pendingPoint=null,introTimer=0,blinkAt=-Infinity,tearAt=-Infinity;
 
@@ -150,19 +72,33 @@
     scene.closePath();
   }
 
+  // As the opening contracts, the same stitches stay anchored to the outer seam.
+  function closedSilk(){
+    lid(126,113);
+    scene.save();scene.clip();
+    const fold=scene.createLinearGradient(0,-121,0,110);
+    ['#091a19','#23534a','#0c312c','#091a1a','#184237','#0a1d1b']
+      .forEach((color,i)=>fold.addColorStop(i/5,color));
+    scene.fillStyle=fold;scene.fillRect(-345,-135,690,270);
+    scene.drawImage(satin.canvas,-350,-140,700,280);
+    scene.restore();
+    scene.strokeStyle='#be9753';scene.lineWidth=2;
+    scene.setLineDash([3.1,2.4]);scene.stroke();scene.setLineDash([]);
+  }
   function draw(open,glitch){
     scene.clearRect(0,0,width,height);
-    scene.drawImage(cloth.canvas,0,0);
-    scene.save();scene.translate(centerX,centerY);scene.rotate(tilt);
+    scene.save();scene.translate(centerX,centerY);scene.rotate(tilt);scene.scale(size,size);
+    if(open<1)closedSilk();
     const top=126*open-4*(1-open), bottom=113*open+6*(1-open);
     lid(top,bottom);
-    scene.strokeStyle='#201013';scene.lineWidth=19;scene.stroke();
+    scene.strokeStyle='#1a1011';scene.lineWidth=19;scene.stroke();
     scene.save();scene.clip();
     const whites=scene.createLinearGradient(0,-126,0,126);
     for(const [at,color] of [[0,'#704139'],[.23,'#e4b48a'],[.49,'#ffedcf'],[.77,'#f3d1a5'],[1,'#8a5056']])whites.addColorStop(at,color);
     scene.fillStyle=whites;scene.fillRect(-345,-130,690,260);
     scene.fillStyle=radial(scene,12,0,335,[[0,'#f4c9ad00'],[.58,'#f4c9ad00'],[.84,'#54232c60'],[1,'#291115c9']]);
     scene.fillRect(-345,-130,690,260);
+    scene.drawImage(satin.canvas,-350,-140,700,280);
     if(glitch>0){
       scene.globalAlpha=glitch*.68;
       scene.beginPath();scene.arc(gazeX+8,-4+gazeY,irisRadius+3,0,Math.PI*2);
@@ -170,14 +106,25 @@
       scene.beginPath();scene.arc(gazeX-7,-4+gazeY,irisRadius+1,0,Math.PI*2);
       scene.strokeStyle='#e86058';scene.stroke();scene.globalAlpha=1;
     }
-    scene.drawImage(iris.canvas,gazeX-irisRadius,gazeY-irisRadius-4);
-    const radius=64*pupil;
+    if(iris.naturalWidth){
+      scene.drawImage(iris,gazeX-irisRadius,gazeY-irisRadius-4,irisRadius*2,irisRadius*2);
+    }else{
+      knot(scene,gazeX,gazeY-4,irisRadius,radial(scene,gazeX,gazeY-4,irisRadius,
+        [[0,'#161016'],[.49,'#591924'],[.83,'#db4121'],[1,'#3e1b1b']]));
+    }
+    // Light travels across the relief in the opposite direction to the gaze.
+    const sheen=scene.createLinearGradient(-195-gazeX*.6,-135,170-gazeX*.6,126);
+    sheen.addColorStop(0,'#fff6d200');sheen.addColorStop(.34,'#ffecb028');
+    sheen.addColorStop(.49,'#ffe49c00');sheen.addColorStop(1,'#471b1c1f');
+    scene.fillStyle=sheen;scene.fillRect(-344,-135,688,270);
+    const radius=69*pupil;
     scene.save();scene.translate(gazeX,gazeY-4);
     scene.beginPath();scene.arc(0,0,radius,0,Math.PI*2);
     scene.fillStyle=radial(scene,0,0,radius,[[0,'#09070a'],[.87,'#0c080b'],[1,'#241218']]);
     scene.fill();
     const glintX=-radius*.34-gazeX*.052, glintY=-radius*.39-gazeY*.043;
-    knot(scene,glintX,glintY,7.4,'#fdf0cf');
+    knot(scene,glintX,glintY,27,radial(scene,glintX,glintY,27,[[0,'#ffe7bfa6'],[1,'#fa996900']]));
+    knot(scene,glintX,glintY,7.4,'#fff8e4');
     knot(scene,glintX+12,glintY-6,3,'#ffe1b8');
     knot(scene,-glintX*.93,-glintY,2,'#e38c58');
     scene.restore();
@@ -187,28 +134,37 @@
     scene.restore();
 
     lid(top,bottom);
-    scene.strokeStyle='#3a1317';scene.lineWidth=9;scene.stroke();
-    scene.strokeStyle='#da7645';scene.lineWidth=3;scene.stroke();
-    scene.strokeStyle='#ffe2a8';scene.lineWidth=1.4;scene.setLineDash([2.7,4.65]);scene.stroke();scene.setLineDash([]);
+    const wire=scene.createLinearGradient(-330+gazeX*.56,-60,327+gazeX*.56,71);
+    ['#ae692e','#ffe395','#9e5a28','#f8bc5c','#fff3c5','#8e4a20','#ffe8a9','#a96929']
+      .forEach((color,i)=>wire.addColorStop(i/7,color));
+    scene.strokeStyle='#412005';scene.lineWidth=12;scene.stroke();
+    scene.strokeStyle=wire;scene.lineWidth=8;scene.stroke();
+    scene.strokeStyle='#632e0f';scene.lineWidth=4.6;scene.stroke();
+    scene.strokeStyle=wire;scene.lineWidth=3.1;scene.setLineDash([3.7,1.1]);scene.stroke();scene.setLineDash([]);
+    for(const [x,y] of [[-342,1],[340,12]]){
+      knot(scene,x,y,9,'#623317');
+      knot(scene,x,y,7,radial(scene,x-3,y-3,10,[[0,'#fff4cb'],[.47,'#efba5f'],[1,'#904221']]));
+    }
     scene.restore();
 
     // Bounded analog slip. The field keeps its brightness and only a few rows move.
     if(glitch>0){
+      tear??=layer();
       tear.clearRect(0,0,width,height);
-      tear.drawImage(scene.canvas,0,0);
+      tear.drawImage(scene.canvas,0,0,width,height);
       const strips=[[136,4,-10],[209,8,18],[280,5,-25],[338,4,23],[417,6,-13]];
       scene.globalAlpha=glitch*.83;
       for(const [y,h,offset] of strips)
-        scene.drawImage(tear.canvas,0,y,width,h,offset*glitch,y,width,h);
+        scene.drawImage(tear.canvas,0,y*density,canvas.width,h*density,offset*glitch,y,width,h);
       scene.globalAlpha=glitch*.42;
       for(const [x,y,w] of [[54,92,5],[68,88,7],[193,102,3],[655,414,6],[702,428,4],[770,415,8]])
-        scene.drawImage(tear.canvas,x,y,w,2,x,y,w,22*glitch);
+        scene.drawImage(tear.canvas,x*density,y*density,w*density,2*density,x,y,w,22*glitch);
       scene.globalAlpha=1;
     }
     context.clearRect(0,0,width,height);
-    context.drawImage(scene.canvas,0,0);
+    context.drawImage(scene.canvas,0,0,width,height);
     context.globalCompositeOperation='source-atop';
-    context.globalAlpha=.23;
+    context.globalAlpha=.14;
     context.fillStyle=weave;context.fillRect(0,0,width,height);
     context.globalAlpha=1;
     context.globalCompositeOperation='source-over';
@@ -290,6 +246,8 @@
   document.addEventListener('visibilitychange',reset);
   motion.addEventListener('change',reset);
   new MutationObserver(reset).observe(dialog,{attributes:true,attributeFilter:['open']});
+  iris.onload=()=>{if(!frame)draw(1,0);};
+  iris.src='garden/corolla.webp';
   draw(1,0);
   reset();
   introTimer=setTimeout(blink,1260);

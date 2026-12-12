@@ -1,6 +1,6 @@
 // All leaves use the same binding point. Visible silk only appears on a surface.
 const bindingThread = {
-  silk: '#ca596f',
+  silk: '#ca504a',
   glint: '#ecab96',
   edge(width,gutter) {return width-gutter*.47;},
   trim(section,retained=1) {
@@ -38,7 +38,7 @@ const bindingThread = {
         const a=anchor.left+anchor.width/2-box.left, b=anchor.top+anchor.height/2-box.top;
         first=Math.min(h-16,b+68);
         ctx.moveTo(a,b);
-        ctx.bezierCurveTo(a+14,b-9,x,b-2,x,first);
+        ctx.bezierCurveTo(a+25,b-27,x,b-22,x,first);
       }else{
         ctx.moveTo(x,0);
       }

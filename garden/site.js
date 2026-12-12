@@ -79,6 +79,7 @@
     ghost.className='folio-leaves';ghost.inert=true;ghost.setAttribute('aria-hidden','true');
     ghost.dataset.turn=next;ghost.style.setProperty('--scene',items[previous].dark);
     ghost.style.setProperty('--accent',items[previous].accent);
+    ghost.style.setProperty('--draft',getComputedStyle(dialog).getPropertyValue('--draft'));
     const split=next==='poppy';
     const source=$('.project-intro');
     for(let i=0;i<(split?2:1);i++){

@@ -12,4 +12,4 @@
 
 页面结构在 index.html。garden/cover-eye.js 绘制封面，bookends.css 负责封面与末页排版。site.js 管理作品和播放，flower-turn.js 与 evidence-thread.js 控制作品转场。chapters.js 管理章节和绣样卷，embroidery.js 与 stitch-patterns.js 负责刺绣。last-stitch.js 与 return-home.js 控制末页收线和倒翻。
 
-此前的绣眼封面保存在提交 `3071c6d`，更早的站点在 `archive/before-flower-garden-20261210`。
+封面的花藤、虞美人虹膜、绒面底纹、绣样花边和刺绣间角花由 artwork/draw-silk.js 绘制，运行时直接使用 garden 中的 WebP 文件。此前的朱红绣眼和花束保存在提交 `fe071fb`。更早的绣眼封面保存在提交 `3071c6d`，更早的站点在 `archive/before-flower-garden-20261210`。

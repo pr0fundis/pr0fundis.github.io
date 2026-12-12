@@ -15,10 +15,10 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
   let run=null;
 
   const cloth={
-    studio: ['#30202d','#382836','#171219','#795763','#745263'],
+    studio: ['#0f2726','#254940','#051513','#846935','#b68a48'],
     sampler: ['#eee3d0','#f8edda','#d4bca3','#946b64','#b58877'],
     works: ['#eee3d0','#f5e9d1','#d3bea6','#8c675f','#a57d6e'],
-    home: ['#291b1c','#533533','#170d10','#6b493e','#975d55']
+    home: ['#092220','#275045','#03100e','#847247','#d1a860']
   };
 
   function fold(ctx,w,h,p,name){

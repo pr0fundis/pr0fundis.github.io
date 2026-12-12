@@ -132,6 +132,9 @@
   new IntersectionObserver(([entry],observer)=>{
     if(!entry.isIntersecting)return;
     stitchPatterns[studio.dataset.stitchPattern].load();
+    // Fetch the later studies while the hoop is in view, before a fast horizontal pan.
+    // sampler-stitch still waits for each flower to enter the reel before it animates.
+    for(const image of reel.querySelectorAll('.study img'))image.loading='eager';
     observer.disconnect();
   },{rootMargin:'55% 0px'}).observe(loom);
   reduce.addEventListener('change',queue);layout.addEventListener('change',queue);

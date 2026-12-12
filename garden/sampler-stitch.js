@@ -8,7 +8,7 @@
   const samples=[...reel.querySelectorAll('.sample > img')];
   const sheets=new Map();
   const active=new Map();
-  const highlight=CSS.supports('mask-image','url("garden/iris.webp")');
+  const highlight=location.protocol!=='file:'&&CSS.supports('mask-image','url("garden/iris.webp")');
   const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 
   // Unequal thread tips make the advancing edge look stitched, even on the broad petals.

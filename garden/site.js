@@ -29,6 +29,7 @@
   const fragments=Object.fromEntries(names.map(name=>[name,document.createDocumentFragment()]));
   let active=null, trigger=null, clip=null, origin=null;
   document.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const link=event.target.closest('.plate,.sample');
     if(link instanceof HTMLAnchorElement && Object.hasOwn(items,link.hash.slice(1))){
       trigger=link;
@@ -40,11 +41,22 @@
   function fillEvidence(item){
     const box=$('.evidence-content');box.replaceChildren();$('.evidence h3').textContent=item.heading;
     if(item.clip){
-      clip=document.createElement('video');clip.playsInline=true;clip.preload='none';clip.poster='garden/'+item.clip+'.webp';clip.src='garden/'+item.clip+'.mp4';clip.setAttribute('aria-label',item.heading+'，作品片段');
+      clip=document.createElement('video');
+      clip.width=1120;clip.height=item.clip==='stage'?630:700;
+      clip.playsInline=true;clip.preload='none';clip.poster='garden/'+item.clip+'.webp';clip.src='garden/'+item.clip+'.mp4';clip.setAttribute('aria-label',item.heading+'，作品片段');
       const play=document.createElement('button'),caption=document.createElement('span');play.className='film-control';play.textContent='播放片段';
       caption.className='film-caption';caption.textContent=item.caption;
-      play.onclick=()=>{if(clip.paused){clip.play().catch(()=>{caption.textContent='片段暂时无法播放，请重新加载页面。';});}else clip.pause();};
-      clip.onplay=()=>play.textContent='暂停片段';clip.onpause=e=>play.textContent=e.currentTarget.ended?'再看一次':'继续播放';
+      const video=clip;
+      function toggle(){
+        if(video.paused)video.play().catch(error=>{
+          if(error.name!=='AbortError')caption.textContent='片段暂时无法播放，请重新加载页面。';
+        });
+        else video.pause();
+      }
+      play.onclick=video.onclick=toggle;
+      video.onplaying=()=>{caption.textContent=item.caption;play.textContent='暂停片段';};
+      video.onpause=()=>play.textContent='继续播放';
+      video.onended=()=>play.textContent='再看一次';
       box.append(clip,play,caption);
     }else{
       const flow=document.createElement('div');flow.className='flow';
@@ -187,6 +199,7 @@
       const filament=document.createElement('i');filament.className='filament';filament.style.left=u+'%';filament.style.top=v+'%';group.append(filament);
     }
     const ring=document.createElement('i');ring.className=active==='magnolia'?'ripple water':'ripple';ring.style.left=u+'%';ring.style.top=v+'%';ring.addEventListener('animationend',()=>ring.remove(),{once:true});group.append(ring);marks.append(group);
+    if(motion.matches)ring.remove();
     if(marks.children.length>22)marks.firstElementChild.remove();$('.plant-hint').hidden=true;
   }
   $('.plant-button').addEventListener('click',e=>{

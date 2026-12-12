@@ -8,7 +8,7 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
   const linen=new Image();
   linen.src='garden/linen.webp';
   const viewport=()=>document.documentElement.clientHeight;
-  const narrow=matchMedia('(max-width: 780px)');
+  const narrow=matchMedia('(max-width:1100px) and (orientation:portrait) and (min-height:700px), (max-width:550px)');
   const clamp=value=>Math.max(0,Math.min(1,value));
   const smooth=value=>{const t=clamp(value);return t*t*(3-2*t);};
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -39,6 +39,24 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
       ctx.globalAlpha=(name==='studio'||name==='home') ? .1 : .23;
       ctx.fillStyle=ctx.createPattern(linen,'repeat');ctx.fillRect(0,0,w,h);
       ctx.globalAlpha=1;
+    }
+    // A six-petal mark on the reverse stays centered through the change of direction.
+    if(Math.abs(p-.5)<.26){
+      ctx.save();ctx.translate(w/2,h/2);
+      ctx.globalAlpha=.76*(1-smooth((Math.abs(p-.5)-.08)/.18));
+      ctx.rotate(name==='home'&&!first&&!narrow.matches?Math.PI/2:0);
+      const radius=Math.min(w,h)*.085;
+      ctx.beginPath();
+      for(let i=0;i<6;i++){
+        ctx.rotate(Math.PI/3);
+        ctx.moveTo(0,0);
+        ctx.bezierCurveTo(-radius,-radius*1.25,radius,-radius*1.25,0,0);
+      }
+      ctx.strokeStyle=name==='home'||name==='studio'?'#edaf83':'#903e43';
+      ctx.lineWidth=2.5;ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,radius*1.25,0,Math.PI*2);
+      ctx.setLineDash([2,5]);ctx.lineWidth=1.4;ctx.stroke();
+      ctx.restore();
     }
     const pleat=ctx.createLinearGradient(0,edge-51,0,edge+62);
     pleat.addColorStop(0,ground);pleat.addColorStop(.34,shade);
@@ -85,7 +103,7 @@ function bindReturnHome(about, home, reduced, lastStitch, update, chapters) {
       {name:'works',y:stops.works,ms:620},
       {name:'home',y:0,ms:800}
     ];
-    const releaseMs=235, retractMs=450;
+    const releaseMs=220, retractMs=540;
     const leafTime=leaves.reduce((sum,leaf)=>sum+leaf.ms,0);
     const starting=lastStitch.progress??1;
     const released=Math.min(starting,.88);

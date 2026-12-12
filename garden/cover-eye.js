@@ -8,8 +8,8 @@
   const width=canvas.width, height=canvas.height;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const dialog=document.querySelector('#project');
-  const centerX=width*.52, centerY=height*.49;
-  const tilt=.145, cosine=Math.cos(tilt), sine=Math.sin(tilt);
+  const centerX=width*.503, centerY=height*.49;
+  const tilt=.091, cosine=Math.cos(tilt), sine=Math.sin(tilt);
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   const smooth=n=>{n=clamp(n,0,1);return n*n*(3-2*n);};
   let seed=8899;
@@ -28,90 +28,118 @@
     return fill;
   }
 
+  // Couched gold thread, radiating away from the lids. Cache the fixed embroidery.
   const cloth=layer();
-  cloth.fillStyle='#150f11';
-  cloth.fillRect(0,0,width,height);
-  cloth.fillStyle=radial(cloth,centerX,centerY,464,[[0,'#5b3334'],[.68,'#271818'],[1,'#100c0e']]);
-  cloth.fillRect(0,0,width,height);
-  const threads=['#150d10','#211214','#3c2121','#57322d','#885749','#c1937a','#f3caa6'];
-  for(let y=3;y<height;y+=3.8){
-    for(let x=3;x<width;x+=3.75){
-      const u=(x-centerX)/370, v=(y-centerY)/190, arc=Math.sqrt(Math.max(0,1-u*u));
-      const rim=Math.max(Math.exp(-55*(v+arc*.88-u*.26)**2),Math.exp(-36*(v-arc*.79-u*.25)**2));
-      const folds=.16+.13*Math.sin(.078*x+.031*y)+.12*Math.sin(.096*y-.032*x);
-      const light=(rim*.77+folds)*Math.max(0,1-u*u*.69)*Math.max(0,1-v*v*.21);
-      const color=clamp(Math.floor(light*5+random()*3.1),0,6);
-      if(color<2&&random()<.4)continue;
-      cloth.fillStyle=threads[color];
-      cloth.globalAlpha=.3+random()*.57;
-      cloth.fillRect(x+random()*.85,y,1+random()*2.8,random()<.15?2.3:1.1);
-    }
+  const tau=Math.PI*2;
+  function stitch(ctx,x,y,u,v,color,weight=1){
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);
+    ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke();
   }
-  cloth.globalAlpha=1;
+  function knot(ctx,x,y,r,color){
+    ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=color;ctx.fill();
+  }
+  function fleuron(x,y,r){
+    cloth.save();cloth.translate(x,y);
+    for(let i=0;i<8;i++){
+      cloth.rotate(Math.PI/4);
+      const length=i%2?r:r*.48;
+      cloth.beginPath();cloth.moveTo(-r*.12,0);cloth.lineTo(0,length);
+      cloth.lineTo(r*.12,0);cloth.fillStyle=i%2?'#f3c58b':'#ce7e54';cloth.fill();
+    }
+    knot(cloth,0,0,r*.15,'#fff0c5');
+    cloth.restore();
+  }
+  cloth.lineCap='round';
+  cloth.save();
+  cloth.translate(centerX,centerY);cloth.rotate(tilt);
+  for(const side of [-1,1]){
+    for(let i=-53;i<=53;i++){
+      const a=i*Math.PI/110, u=Math.sin(a), v=Math.cos(a);
+      const x=u*347, y=side*(v**1.55)*143;
+      const length=(i%5===0?80:i%2?32:56)*(.63+random()*.43);
+      const dx=u*length*.72, dy=side*v*length;
+      const gold=i%5===0;
+      stitch(cloth,x,y,x+dx,y+dy,gold?'#ce8a5e':i%2?'#793935':'#aa5b43',gold?1.6:1);
+      stitch(cloth,x+dx*.38,y+dy*.38,x+dx*.73,y+dy*.73,gold?'#ffe2a4':'#c87b5877',1.05);
+      if(gold)knot(cloth,x+dx*1.09,y+dy*1.09,2.25,'#edba7f');
+      for(let j=0;j<18;j++){
+        const t=random()*1.7-.25;
+        const px=x+t*dx+(random()-.5)*17, py=y+t*dy+(random()-.5)*18;
+        cloth.fillStyle=random()<.8?'#b263444a':'#ffc48566';
+        cloth.fillRect(px,py,random()*3+.6,1.1);
+      }
+    }
+    cloth.beginPath();cloth.moveTo(-365,0);
+    cloth.bezierCurveTo(-196,side*224,135,side*202,358,6);
+    cloth.strokeStyle='#b47a56';cloth.lineWidth=1.3;cloth.setLineDash([1,6]);cloth.stroke();cloth.setLineDash([]);
+  }
+  cloth.restore();
+  for(const [x,y,r] of [[171,92,13],[604,61,9],[732,128,15],[109,345,9],[240,431,16],[671,438,11],[547,488,6]])fleuron(x,y,r);
+  // Two hairline stems carry paired satin-stitch leaves along the bias.
+  function sprig(x,y,angle,length){
+    cloth.save();cloth.translate(x,y);cloth.rotate(angle);
+    cloth.beginPath();cloth.moveTo(0,0);cloth.quadraticCurveTo(length*.52,-29,length,0);
+    cloth.strokeStyle='#d49c67';cloth.lineWidth=1.6;cloth.stroke();
+    for(let i=0;i<11;i++){
+      const t=i/12, dir=i%2?1:-1;
+      cloth.save();cloth.translate(length*t,-58*t*(1-t));cloth.rotate(dir*(.79-t*.32)+(.45*t-.21));
+      const len=(.75+random()*.39)*(49-21*t);
+      for(let j=0;j<31;j++){
+        const p=j/31, size=Math.sin(Math.PI*p)**.85*len*.19;
+        const vein=len*.11*Math.sin(p*3.8);
+        for(const s of [-1,1]){
+          const light=33+random()*15+10*Math.sin(p*6)+s*9;
+          stitch(cloth,len*p,vein,len*p+size*.88,vein+s*size,'hsl('+(34+p*8)+' 40% '+light+'%)',1.45);
+        }
+      }
+      cloth.restore();
+    }
+    knot(cloth,length,0,4,'#e75a41');
+    cloth.restore();
+  }
+  sprig(61,226,-.97,138);
+  sprig(784,305,2.21,133);
 
-  const irisRadius=180, iris=layer(irisRadius*2,irisRadius*2);
-  const reds=['#d37b62','#e9a388','#ae5148','#f1b09a','#672731','#99413c','#c46757'];
+  // Multiple lobes of satin stitches, a dark frilled throat and individual pollen knots.
+  const irisRadius=174, iris=layer(irisRadius*2,irisRadius*2);
   iris.translate(irisRadius,irisRadius);
-  iris.beginPath();iris.arc(0,0,irisRadius,0,Math.PI*2);iris.clip();
-  iris.fillStyle=radial(iris,0,0,irisRadius,[[0,'#240e15'],[.37,'#802630'],[.58,'#c66962'],[.81,'#dea08c'],[.93,'#773832'],[1,'#170f10']]);
-  iris.fillRect(-irisRadius,-irisRadius,irisRadius*2,irisRadius*2);
+  knot(iris,0,0,irisRadius,'#240c12');
   iris.lineCap='round';
-  for(let i=0;i<1250;i++){
-    const angle=random()*Math.PI*2;
-    const ridges=.5+.29*Math.cos(angle*20)+.21*Math.sin(angle*33+.8);
-    const start=58+random()*112;
-    const end=Math.min(177,start+4+random()*27+ridges*12);
-    const bend=(random()-.5)*.067;
-    iris.beginPath();
-    iris.moveTo(start*Math.cos(angle),start*Math.sin(angle));
-    iris.lineTo(end*Math.cos(angle+bend),end*Math.sin(angle+bend));
-    iris.strokeStyle=reds[Math.floor(random()*reds.length)];
-    iris.globalAlpha=.19+random()*.66;
-    iris.lineWidth=.7+random()*2.3;
-    iris.stroke();
+  for(let i=0;i<1500;i++){
+    const a=tau*i/1500, x=Math.cos(a), y=Math.sin(a);
+    const fold=Math.sin(8*a+.64*Math.cos(3*a));
+    const outer=156+7*fold+3*Math.sin(31*a)+random()*6;
+    const inner=78+5*Math.cos(14*a)+random()*12;
+    const curl=.083*Math.sin(4*a)+.03*random();
+    const shine=9*fold+4*Math.sin(a*27)+random()*11+4*Math.cos(75*a);
+    const dye=iris.createLinearGradient(inner*x,inner*y,outer*x,outer*y);
+    for(const [t,h,l] of [[0,344,11],[.22,353,25],[.49,4,44],[.64,8,49],[.87,1,34],[1,13,57]])
+      dye.addColorStop(t,'hsl('+h+' 78% '+(l+shine)+'%)');
+    iris.beginPath();iris.moveTo(inner*x,inner*y);
+    iris.quadraticCurveTo(124*Math.cos(a+curl),124*Math.sin(a+curl),outer*x,outer*y);
+    iris.strokeStyle=dye;iris.lineWidth=1.6;iris.stroke();
+    if(i%5===0){iris.strokeStyle='#ffe7b567';iris.lineWidth=.69;iris.stroke()}
   }
-  // Longer scarlet stitches radiate from the center, with uneven tips like satin thread.
-  for(let i=0;i<21;i++){
-    const angle=(i+random()*.34)*Math.PI*2/21;
-    const tip=115+random()*52;
-    for(let j=0;j<10;j++){
-      const a=angle+(j-4.5)*.014;
-      const root=60+random()*15;
-      const end=tip-1.2*(j-4.5)**2+random()*13;
-      const bend=a+.024*Math.sin(i*2);
-      iris.beginPath();
-      iris.moveTo(root*Math.cos(a),root*Math.sin(a));
-      iris.quadraticCurveTo(106*Math.cos(bend),106*Math.sin(bend),end*Math.cos(a),end*Math.sin(a));
-      iris.strokeStyle=j%3===0?'#e68b7c':j%3===1?'#b4313e':'#851e30';
-      iris.globalAlpha=.46+random()*.37;
-      iris.lineWidth=1+random()*1.6;
-      iris.stroke();
-    }
+  for(let i=0;i<134;i++){
+    const a=i*2.39996,x=Math.cos(a),y=Math.sin(a),r=76+random()*26;
+    stitch(iris,52*x,52*y,r*x,r*y,i%3?'#ba6237':'#f3af4e',1.1);
+    knot(iris,r*x,r*y,1.3+random()*2.2,i%4?'#efac4a':'#ffe9ae');
+    knot(iris,r*x-.55,r*y-.85,1,'#ffecbf');
   }
-  iris.globalAlpha=1;
-  iris.beginPath();iris.arc(0,0,176,0,Math.PI*2);
-  iris.strokeStyle='#2f171a';iris.lineWidth=6;iris.stroke();
-  iris.beginPath();iris.arc(0,0,170,0,Math.PI*2);
-  iris.strokeStyle='#f3ae8f75';iris.lineWidth=2;iris.setLineDash([1.3,4.7]);iris.stroke();
 
-  // Cut character-sized holes in the screen so the silk colors show through the weave.
-  const screen=layer();
-  screen.fillStyle='#12090e';
-  screen.fillRect(0,0,width,height);
+  // Build one small type tile and repeat it instead of rasterizing 23,000 glyphs.
+  const screen=layer(120,120);
+  screen.fillStyle='#160a0e';
+  screen.fillRect(0,0,120,120);
   screen.globalCompositeOperation='destination-out';
-  screen.font='5.5px monospace';
-  screen.textBaseline='top';
+  screen.font='7px monospace';screen.textBaseline='top';
   const glyphs='.:;+xY#I-=*';
-  for(let y=0;y<height;y+=4.6){
-    for(let x=0;x<width;x+=4.05){
-      const glyph=glyphs[Math.floor(random()*glyphs.length)];
-      screen.fillText(glyph,x,y);
-    }
-  }
-  screen.globalCompositeOperation='source-over';
+  for(let y=0;y<120;y+=6)for(let x=0;x<120;x+=5)
+    screen.fillText(glyphs[Math.floor(random()*glyphs.length)],x,y);
+  const weave=context.createPattern(screen.canvas,'repeat');
   const scene=layer(), tear=layer();
   let gazeX=0,gazeY=0,pupil=1,aimX=0,aimY=0,aimPupil=1;
-  let frame=0,pendingPoint=null,introTimer=0,blinkAt=-Infinity,tearAt=-Infinity;
+  let lastTime=0,frame=0,pendingPoint=null,introTimer=0,blinkAt=-Infinity,tearAt=-Infinity;
 
   function lid(top,bottom){
     scene.beginPath();scene.moveTo(-340,1);
@@ -123,14 +151,15 @@
   }
 
   function draw(open,glitch){
+    scene.clearRect(0,0,width,height);
     scene.drawImage(cloth.canvas,0,0);
     scene.save();scene.translate(centerX,centerY);scene.rotate(tilt);
-    const top=119*open-4*(1-open), bottom=105*open+6*(1-open);
+    const top=126*open-4*(1-open), bottom=113*open+6*(1-open);
     lid(top,bottom);
     scene.strokeStyle='#201013';scene.lineWidth=19;scene.stroke();
     scene.save();scene.clip();
     const whites=scene.createLinearGradient(0,-126,0,126);
-    for(const [at,color] of [[0,'#5d2c2d'],[.23,'#c79b86'],[.49,'#ffe6c7'],[.77,'#e5bda1'],[1,'#8a5056']])whites.addColorStop(at,color);
+    for(const [at,color] of [[0,'#704139'],[.23,'#e4b48a'],[.49,'#ffedcf'],[.77,'#f3d1a5'],[1,'#8a5056']])whites.addColorStop(at,color);
     scene.fillStyle=whites;scene.fillRect(-345,-130,690,260);
     scene.fillStyle=radial(scene,12,0,335,[[0,'#f4c9ad00'],[.58,'#f4c9ad00'],[.84,'#54232c60'],[1,'#291115c9']]);
     scene.fillRect(-345,-130,690,260);
@@ -142,13 +171,15 @@
       scene.strokeStyle='#e86058';scene.stroke();scene.globalAlpha=1;
     }
     scene.drawImage(iris.canvas,gazeX-irisRadius,gazeY-irisRadius-4);
-    const radius=67*pupil;
+    const radius=64*pupil;
     scene.save();scene.translate(gazeX,gazeY-4);
     scene.beginPath();scene.arc(0,0,radius,0,Math.PI*2);
     scene.fillStyle=radial(scene,0,0,radius,[[0,'#09070a'],[.87,'#0c080b'],[1,'#241218']]);
     scene.fill();
-    scene.fillStyle=radial(scene,-radius*.31,-radius*.36,24,[[0,'#fff0cc'],[.17,'#d9b399b5'],[.38,'#e0b39862'],[1,'#e0b39800']]);
-    scene.fillRect(-radius*.31-24,-radius*.36-24,48,48);
+    const glintX=-radius*.34-gazeX*.052, glintY=-radius*.39-gazeY*.043;
+    knot(scene,glintX,glintY,7.4,'#fdf0cf');
+    knot(scene,glintX+12,glintY-6,3,'#ffe1b8');
+    knot(scene,-glintX*.93,-glintY,2,'#e38c58');
     scene.restore();
     const shadow=scene.createLinearGradient(0,-top,0,Math.max(-top+1,7));
     shadow.addColorStop(0,'#180b0ed9');shadow.addColorStop(.37,'#240a1b2e');shadow.addColorStop(1,'#240a1b00');
@@ -156,12 +187,14 @@
     scene.restore();
 
     lid(top,bottom);
-    scene.strokeStyle='#371c20';scene.lineWidth=6;scene.stroke();
-    scene.strokeStyle='#bd8171';scene.lineWidth=1.4;scene.setLineDash([2.7,4.65]);scene.stroke();scene.setLineDash([]);
+    scene.strokeStyle='#3a1317';scene.lineWidth=9;scene.stroke();
+    scene.strokeStyle='#da7645';scene.lineWidth=3;scene.stroke();
+    scene.strokeStyle='#ffe2a8';scene.lineWidth=1.4;scene.setLineDash([2.7,4.65]);scene.stroke();scene.setLineDash([]);
     scene.restore();
 
     // Bounded analog slip. The field keeps its brightness and only a few rows move.
     if(glitch>0){
+      tear.clearRect(0,0,width,height);
       tear.drawImage(scene.canvas,0,0);
       const strips=[[136,4,-10],[209,8,18],[280,5,-25],[338,4,23],[417,6,-13]];
       scene.globalAlpha=glitch*.83;
@@ -172,10 +205,13 @@
         scene.drawImage(tear.canvas,x,y,w,2,x,y,w,22*glitch);
       scene.globalAlpha=1;
     }
+    context.clearRect(0,0,width,height);
     context.drawImage(scene.canvas,0,0);
-    context.globalAlpha=.48;
-    context.drawImage(screen.canvas,0,0);
+    context.globalCompositeOperation='source-atop';
+    context.globalAlpha=.23;
+    context.fillStyle=weave;context.fillRect(0,0,width,height);
     context.globalAlpha=1;
+    context.globalCompositeOperation='source-over';
   }
 
   function available(){
@@ -188,8 +224,9 @@
     const x=(pendingPoint.x-bounds.left)*width/bounds.width-centerX;
     const y=(pendingPoint.y-bounds.top)*height/bounds.height-centerY;
     pendingPoint=null;
-    const nextX=125*Math.tanh((x*cosine+y*sine)/330);
-    const nextY=99*Math.tanh((y*cosine-x*sine)/150);
+    const nextX=125*Math.tanh(x/330)*cosine+88*Math.tanh(y/154)*sine;
+    // Clamp in screen space before rotating, keeping distant horizontal looks level.
+    const nextY=88*Math.tanh(y/154)-nextX*sine;
     if(Math.hypot(nextX-aimX,nextY-aimY)>120&&now-tearAt>1050)tearAt=now;
     aimX=nextX;aimY=nextY;
     aimPupil=.67+.55*smooth(Math.hypot(x/365,y/205));
@@ -197,19 +234,24 @@
   function tick(now){
     frame=0;
     if(pendingPoint)updateAim(now);
-    gazeX+=(aimX-gazeX)*.22;gazeY+=(aimY-gazeY)*.22;pupil+=(aimPupil-pupil)*.17;
+    const dt=lastTime?Math.min(48,now-lastTime):16;
+    lastTime=now;
+    const follow=1-Math.exp(-dt/68);
+    gazeX+=(aimX-gazeX)*follow;gazeY+=(aimY-gazeY)*follow;
+    pupil+=(aimPupil-pupil)*(1-Math.exp(-dt/91));
     const blink=now-blinkAt;
     const open=blink<96?1-smooth(blink/96):blink<137?0:smooth((blink-137)/174);
     const elapsed=now-tearAt;
     const glitch=elapsed<210?Math.sin(Math.PI*elapsed/210)*.84:0;
     draw(open,glitch);
     if(blink<311||elapsed<210||Math.hypot(aimX-gazeX,aimY-gazeY)>.1||Math.abs(aimPupil-pupil)>.001)wake();
+    else lastTime=0;
   }
   function wake(){if(!frame)frame=requestAnimationFrame(tick);}
   function blink(glitch=false){
     if(!available())return;
     const now=performance.now();
-    if(now-blinkAt<390)return;
+    if(now-blinkAt<390){wake();return;}
     blinkAt=now;
     if(glitch&&now-tearAt>1050)tearAt=now;
     wake();
@@ -218,7 +260,7 @@
     clearTimeout(introTimer);
     if(!available()){
       if(frame||gazeX||gazeY||pupil!==1){
-        cancelAnimationFrame(frame);frame=0;
+        cancelAnimationFrame(frame);frame=0;lastTime=0;
         gazeX=0;gazeY=0;pupil=1;draw(1,0);
       }
       pendingPoint=null;aimX=0;aimY=0;aimPupil=1;blinkAt=-Infinity;tearAt=-Infinity;

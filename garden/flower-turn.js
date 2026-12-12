@@ -32,6 +32,11 @@ function flowerTurn(dialog, trigger, closing, initial = closing ? 1 : 0, outgoin
   const offscreen=to.y+to.h/2<0;
   if(offscreen)to.y=-Math.min(70,to.h*.16);
   const same=bloom.src===reveal.src;
+  // Fix both faces to a common backing size. Only their transforms move per frame.
+  const baseWidth=Math.max(1,from.w,to.w),baseHeight=Math.max(1,from.h,to.h);
+  for(const image of [bloom,reveal]){
+    image.style.width=baseWidth+'px';image.style.height=baseHeight+'px';
+  }
   // Keep both curtain halves and their tie cords on the same clock.
   const leafAnimations=outgoing?[...outgoing.querySelectorAll('.folio-leaf')].flatMap(el=>el.getAnimations()):[];
   for(const a of leafAnimations)a.pause();
@@ -108,13 +113,17 @@ function flowerTurn(dialog, trigger, closing, initial = closing ? 1 : 0, outgoin
     if(outgoing){
       for(const a of leafAnimations)a.currentTime=split*a.effect.getTiming().duration;
     }else dialog.style.clipPath=clip;
-    const cross=same?0:smooth((t-.23)/.54);
+    // Turn the specimen edge-on at the swap, so the two flowers never ghost together.
+    const flip=same?0:smooth((t-.21)/.58);
+    const front=flip<.5;
     const visible=offscreen?smooth((1-t)/.22):1;
-    for(const [img,alpha] of [[bloom,1-cross],[reveal,cross]]){
-      img.style.width=fw+'px';img.style.height=fh+'px';
-      img.style.transform='translate('+(x-fw/2)+'px,'+(y-fh/2)+'px) rotate('+(-3*pulse)+'deg)';
-      img.style.opacity=alpha*visible;
-    }
+    const angle=(front?flip:flip-1)*180;
+    bloom.style.opacity=front?visible:0;
+    reveal.style.opacity=front?0:visible;
+    const shown=front?bloom:reveal;
+    shown.style.transform='translate('+(x-baseWidth/2)+'px,'+(y-baseHeight/2)+'px) '
+      +'rotate('+(-3*pulse)+'deg) scale('+(fw/baseWidth)+','+(fh/baseHeight)+') '
+      +'perspective('+(baseWidth*4)+'px) rotateY('+angle+'deg)';
   }
   let progress=initial,frame=0,done=false,resolve;
   const finished=new Promise(r=>resolve=r);

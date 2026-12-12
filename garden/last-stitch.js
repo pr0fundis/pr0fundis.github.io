@@ -22,7 +22,8 @@ function bindLastStitch(about) {
     const corner=Math.max(4,endY-18);
     curve(right,corner*.28,right,corner*.74,right,corner);
     curve(right,corner+13,right-11,endY-2,right-25,endY-2);
-    curve(mix(right,endX,.43),endY-4,mix(right,endX,.83),endY-7,endX,endY);
+    const slack=Math.min(95,(right-endX)*.23);
+    curve(mix(right,endX,.4),endY-3,mix(right,endX,.66),endY+slack,endX,endY);
     return points;
   }
 
@@ -44,10 +45,10 @@ function bindLastStitch(about) {
       geometry=key;lastProgress=-1;
     }
     const visible=Math.max(0,Math.round(viewportHeight-box.top));
-    const vertical=Math.max(1,endY-16);
+    const vertical=Math.max(1,endY-20);
     const normal=reduced?1:visible<vertical
       ? .68*visible/vertical
-      : .68+.32*clamp((visible-vertical)/62);
+      : .68+.32*clamp((visible-vertical)/Math.max(62,viewportHeight-vertical-18));
     const p=override??normal;
     draw.progress=p;
     if(p===lastProgress)return;
@@ -77,12 +78,21 @@ function bindLastStitch(about) {
 
     const finish=clamp((p-.88)/.12);
     if(finish>0){
-      // A loose loop tightens into the knot beside the signature.
-      const loop=mix(12,3,finish);
-      ctx.beginPath();ctx.moveTo(x,y);
-      ctx.bezierCurveTo(x-loop*1.5,y-loop*1.4,x+loop*.8,y-loop*1.6,x,y);
-      ctx.bezierCurveTo(x-loop*.75,y+loop,x+loop,y+loop*.9,x,y);
-      ctx.strokeStyle='#dd8892';ctx.lineWidth=1.45;ctx.globalAlpha=Math.min(1,finish/.18);ctx.stroke();ctx.globalAlpha=1;
+      // Let the last length of silk double back over all three stems.
+      const k=pin.parentElement.clientWidth/520;
+      ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+      ctx.beginPath();ctx.moveTo(0,0);
+      ctx.bezierCurveTo(-42,-13,-45,10,3,6);
+      ctx.bezierCurveTo(43,3,40,-14,0,0);
+      ctx.bezierCurveTo(-77,-59,-81,15,0,0);
+      ctx.bezierCurveTo(73,-48,65,21,0,0);
+      ctx.moveTo(0,0);ctx.bezierCurveTo(-3,37,-77,19,-85,58);
+      ctx.moveTo(0,0);ctx.bezierCurveTo(32,7,20,55,62,56);
+      ctx.setLineDash([640*finish,680]);
+      ctx.strokeStyle='#530f1c';ctx.lineWidth=5;ctx.stroke();
+      ctx.strokeStyle='#ee655d';ctx.lineWidth=3.5;ctx.stroke();
+      ctx.strokeStyle='#ffb98b';ctx.lineWidth=1;ctx.stroke();
+      ctx.restore();
     }
     if(p<.97){
       ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(next.y-prev.y,next.x-prev.x));

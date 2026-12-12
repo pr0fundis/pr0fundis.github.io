@@ -30,7 +30,9 @@ const stitchPatterns = (() => {
         const lower=(y+cell/2)/spec.h>spec.leaves;
         const heart=Math.hypot(u/spec.heartW,v/spec.heartH)<1;
         const phase=lower?0:heart?7:1+Math.min(5,Math.floor((angle+Math.PI)/Math.PI*3));
-        const order=lower?-row+col*.09:Math.hypot(u,v*1.9)*100+col*.065;
+        // Follow adjacent rows back and forth so the needle stays on one run of thread.
+        const sweep=(row%2?col:across-col)/(across+1);
+        const order=(lower?-row:row)+sweep;
         cells.push({x,y,w:Math.min(cell,spec.w-x),h:Math.min(cell,spec.h-y),phase,order});
       }
     }
